@@ -1,0 +1,15 @@
+export const PHASES = Object.freeze({
+  LOADING: "loading",
+  PLAYING: "playing",
+  PAUSED: "paused",
+  PUZZLE: "puzzle",
+  ERROR: "error",
+});
+
+export const ALLOWED_TRANSITIONS = Object.freeze({
+  [PHASES.LOADING]: [PHASES.PAUSED, PHASES.ERROR],
+  [PHASES.PLAYING]: [PHASES.PAUSED, PHASES.PUZZLE, PHASES.ERROR],
+  [PHASES.PAUSED]: [PHASES.PLAYING, PHASES.ERROR],
+  [PHASES.PUZZLE]: [PHASES.PLAYING, PHASES.ERROR],
+  [PHASES.ERROR]: [],
+});

@@ -1,29 +1,23 @@
-export const PHASES = Object.freeze({
-  LOADING: "loading",
-  PLAYING: "playing",
-  PAUSED: "paused",
-  ERROR: "error",
-});
+import { ALLOWED_TRANSITIONS, PHASES } from "./phases.js";
+import { createRunActions } from "./run-actions.js";
 
-const ALLOWED_TRANSITIONS = Object.freeze({
-  [PHASES.LOADING]: [PHASES.PAUSED, PHASES.ERROR],
-  [PHASES.PLAYING]: [PHASES.PAUSED, PHASES.ERROR],
-  [PHASES.PAUSED]: [PHASES.PLAYING, PHASES.ERROR],
-  [PHASES.ERROR]: [],
-});
+export { PHASES };
 
-function snapshot(phase, errorKey) {
-  return Object.freeze({ phase, errorKey });
+const INITIAL = { phase: PHASES.LOADING, errorKey: null, course: null, progress: null, activePuzzleId: null };
+
+function snapshot(fields) {
+  return Object.freeze({ ...INITIAL, ...fields });
 }
 
+// The single state module: phase, course (immutable content) and progress (replaced, never mutated).
 // Factory kept separate from the shared instance so the state machine can be exercised in isolation.
 export function createGameState() {
-  let current = snapshot(PHASES.LOADING, null);
+  let current = snapshot({});
   const listeners = new Set();
 
-  function commit(next) {
+  function commit(changes) {
     const previous = current;
-    current = next;
+    current = snapshot({ ...previous, ...changes });
     for (const listener of [...listeners]) listener(current, previous);
     return true;
   }
@@ -33,13 +27,14 @@ export function createGameState() {
     if (!ALLOWED_TRANSITIONS[current.phase]?.includes(phase)) {
       throw new Error(`Invalid phase transition: ${current.phase} -> ${phase}`);
     }
-    return commit(snapshot(phase, null));
+    const keepPuzzle = phase === PHASES.PUZZLE;
+    return commit({ phase, errorKey: null, activePuzzleId: keepPuzzle ? current.activePuzzleId : null });
   }
 
   // The UI maps errorKey to a French message in src/content, so no player-facing text lives here.
   function fail(errorKey) {
     if (current.phase === PHASES.ERROR) return false;
-    return commit(snapshot(PHASES.ERROR, errorKey));
+    return commit({ phase: PHASES.ERROR, errorKey, activePuzzleId: null });
   }
 
   function subscribe(listener) {
@@ -47,7 +42,8 @@ export function createGameState() {
     return () => listeners.delete(listener);
   }
 
-  return { getState: () => current, setPhase, fail, subscribe };
+  const runActions = createRunActions({ getState: () => current, commit, setPhase });
+  return { getState: () => current, setPhase, fail, subscribe, ...runActions };
 }
 
 export const gameState = createGameState();

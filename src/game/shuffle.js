@@ -22,6 +22,11 @@ function createRandom(seed) {
   };
 }
 
+// Seeded random numbers in [0, 1): same key, same sequence. Used for reproducible procedural art.
+export function seededRandom(seedKey) {
+  return createRandom(hashSeed(seedKey));
+}
+
 // Same items + same seed key = same order, so a reload does not reshuffle a puzzle.
 export function shuffleSeeded(items, seedKey) {
   const random = createRandom(hashSeed(seedKey));

@@ -21,7 +21,7 @@ export function createPuzzleLayout() {
     lockNotice: el("p", { className: "alert alert--error", text: MENU.lockDenied, attrs: { role: "alert", hidden: "" } }),
     submit: button(PUZZLE.submit, "primary", { type: "submit" }),
     hintButton: button(PUZZLE.hint, "secondary"),
-    robot: button(BOT.open, "secondary"),
+    robot: button(BOT.open(), "secondary"),
     closeButton: button(PUZZLE.close, "ghost"),
   };
   const actions = el("div", { className: "puzzle__actions" }, [parts.submit, parts.hintButton]);

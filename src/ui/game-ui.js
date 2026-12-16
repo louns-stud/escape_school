@@ -12,7 +12,10 @@ import { createVictoryScreen } from "./victory-screen.js";
 
 // Window and screen callbacks: onResume (menu), onClosePanel (puzzle and bag), onReplay (victory).
 export function createGameUi(root, state, { onResume, onClosePanel, onReplay, robotOptions }) {
-  const robot = createRobotPanel(root, state, robotOptions);
+  const robot = createRobotPanel(root, state, {
+    ...robotOptions,
+    onRename: name => puzzleWindow.setRobotName(name),
+  });
   const hud = createHud(root, state);
   const pauseMenu = createPauseMenu(root, state, { onResume });
   const puzzleWindow = createPuzzleWindow(root, state, { onRobot: robot.open, onClose: onClosePanel });

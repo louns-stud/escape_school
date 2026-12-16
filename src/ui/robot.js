@@ -4,6 +4,34 @@ import { createRobot } from "../game/robot.js";
 import { el } from "./dom.js";
 import "../styles/robot.css";
 
+function bindName({ title, header, dialog, input }, onRename) {
+  let name = "";
+  const toggle = el("button", { text: BOT.choose, attrs: { "aria-expanded": "false" } });
+  const field = el("input", { attrs: { placeholder: BOT.nameLabel, "aria-label": BOT.nameLabel, maxlength: 30 } });
+  const editor = el("form", { attrs: { hidden: "" } }, [field, el("button", { text: BOT.save })]);
+  title.after(toggle);
+  header.after(editor);
+
+  function setEditing(editing) {
+    editor.hidden = !editing;
+    toggle.setAttribute("aria-expanded", String(editing));
+    field.value = name;
+    if (editing) field.select();
+  }
+  toggle.onclick = () => setEditing(editor.hidden);
+  dialog.onclose = () => setEditing(false);
+  editor.onsubmit = event => {
+    event.preventDefault();
+    name = field.value.trim();
+    title.textContent = name || BOT.name;
+    dialog.setAttribute("aria-label", title.textContent);
+    toggle.textContent = name ? BOT.rename : BOT.choose;
+    onRename(name);
+    setEditing(false);
+    input.focus();
+  };
+}
+
 function buildChat() {
   const close = el("button", { text: BOT.close });
   const title = el("strong", { text: BOT.name });
@@ -13,8 +41,8 @@ function buildChat() {
   const actions = el("div", { className: "bot-actions" }, BOT.actions.map(text => el("button", { text })));
   const input = el("input", { attrs: { placeholder: BOT.input, "aria-label": BOT.input, maxlength: 300, autofocus: "" } });
   const form = el("form", {}, [input, el("button", { text: BOT.send })]);
-  const dialog = el("dialog", { className: "bot", attrs: { "aria-label": BOT.name } }, [header, log, actions, form]);
-  return { dialog, log, input, actions, form, close };
+  const dialog = el("dialog", { className: "bot", attrs: { "aria-label": BOT.name } }, [el("div", {}, [header]), log, actions, form]);
+  return { title, header, dialog, log, input, actions, form, close };
 }
 
 function bindChat(chat, answer) {
@@ -46,9 +74,10 @@ function bindChat(chat, answer) {
   };
 }
 
-export function createRobotPanel(root, state, { getPose, releaseLock, getTarget }) {
+export function createRobotPanel(root, state, { getPose, releaseLock, getTarget, onRename }) {
   const chat = buildChat();
   const { dialog, log } = chat;
+  bindName(chat, onRename);
   root.append(dialog);
   let robot = createRobot();
   const reset = bindChat(chat, text => robot.reply(text, state.getState(), getPose(), state.useHint));

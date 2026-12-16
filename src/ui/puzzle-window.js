@@ -1,3 +1,4 @@
+import { BOT } from "../content/robot-fr.js";
 import { getPuzzleView, getSummary } from "../game/progress.js";
 import { PHASES } from "../game/state.js";
 import { PUZZLE, STATS } from "../content/fr.js";
@@ -105,6 +106,9 @@ export function createPuzzleWindow(root, state, { onClose, onRobot }) {
   const unsubscribe = state.subscribe(refresh);
 
   return {
+    setRobotName(name) {
+      layout.robot.textContent = BOT.open(name);
+    },
     showLockError() {
       layout.lockNotice.hidden = false;
     },

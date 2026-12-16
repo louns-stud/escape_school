@@ -46,3 +46,7 @@ dialog.bot {
 .bot input { flex: 1; min-width: 0; }
 .bot button { cursor: pointer; color: var(--interactive); background: var(--interactive-soft); }
 .bot button:hover, .bot form button { background: var(--interactive); color: var(--text-on-accent); }
+.bot form[hidden] { display: none; }
+.bot header { flex-wrap: wrap; }
+.bot header strong, .puzzle > .btn { overflow-wrap: anywhere; }
+.bot header + form { margin-top: .6rem; }

@@ -40,11 +40,15 @@ export const EXAMPLES = {
 };
 
 export const BOT = {
-  name: "Bip · Robot guide",
-  open: "🤖 Parler à Bip (B)",
-  welcome: "Salut, moi c’est Bip ! Je peux te guider dans le temple ou t’expliquer une notion du cours. Qu’est-ce qui te pose problème ?",
+  name: "Robot",
+  open: name => name ? `🤖 Parler à ${name} (B)` : "🤖 Parler au robot (B)",
+  choose: "Choisir un nom",
+  rename: "Renommer",
+  nameLabel: "Nom du robot",
+  save: "Valider",
+  welcome: "Salut ! Je peux te guider dans le temple ou t’expliquer une notion du cours. Qu’est-ce qui te pose problème ?",
   actions: ["Objectif", "Où aller ?", "Indice", "Explique", "Plus simple", "Mon sac"],
-  input: "Pose ta question à Bip…",
+  input: "Pose ta question…",
   send: "Envoyer",
   close: "Fermer",
   directions: ["devant toi", "devant toi à droite", "à droite", "derrière toi à droite", "derrière toi", "derrière toi à gauche", "à gauche", "devant toi à gauche"],

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "id": "egypte-antique",
+  "title": "L'Égypte antique",
+  "skills": {
+    "dechiffrement": { "label": "Déchiffrement", "base": 20 },
+    "raisonnement": { "label": "Raisonnement", "base": 15 },
+    "organisation": { "label": "Organisation", "base": 10 },
+    "culture": { "label": "Culture historique", "base": 25 }
+  },
+  "levelNames": ["Novice", "Fouilleur", "Archéologue", "Explorateur confirmé", "Maître des ruines"],
+  "puzzles": [
+    {
+      "id": "rosetta",
+      "order": 1,
+      "type": "choice",
+      "title": "La Stèle de Rosette",
+      "location": "Stèle gravée",
+      "objective": "Comprendre comment la pierre de Rosette a permis de lire les hiéroglyphes.",
+      "prompt": "Sur la stèle, un même texte est gravé en trois écritures : hiéroglyphes, démotique et grec ancien. En 1822, un savant français s'en sert pour percer le secret des hiéroglyphes. Qui est-il ?",
+      "choices": [
+        { "id": "a", "label": "Jean-François Champollion" },
+        { "id": "b", "label": "Howard Carter" },
+        { "id": "c", "label": "Napoléon Bonaparte" },
+        { "id": "d", "label": "Auguste Mariette" }
+      ],
+      "answer": "a",
+      "hint": "Cherche un linguiste qui compare des écritures, pas un général ni un fouilleur de tombes.",
+      "explanation": "Champollion a comparé les trois écritures de la pierre de Rosette, découverte en 1799. Il a compris que les hiéroglyphes notent à la fois des sons et des idées.",
+      "xp": 120,
+      "prerequisites": [],
+      "reward": { "name": "Fragment de stèle", "description": "Un morceau gravé de la pierre de Rosette : trois écritures, un seul texte." },
+      "skills": { "dechiffrement": 25, "culture": 10 }
+    },
+    {
+      "id": "nile",
+      "order": 2,
+      "type": "choice",
+      "title": "L'Énigme du Nil",
+      "location": "Bassin sacré",
+      "objective": "Relier la crue du Nil au calendrier et aux récoltes de l'Égypte antique.",
+      "prompt": "« Je viens chaque année sans qu'on m'appelle. Je recouvre les champs, puis je me retire en laissant une terre noire et fertile. Sans moi, pas de récolte. Qui suis-je ? »",
+      "choices": [
+        { "id": "a", "label": "La crue du Nil" },
+        { "id": "b", "label": "Le vent du désert" },
+        { "id": "c", "label": "La pluie de la saison froide" },
+        { "id": "d", "label": "Une tempête de sable" }
+      ],
+      "answer": "a",
+      "hint": "Pense au fleuve qui traverse toute l'Égypte, du sud au nord.",
+      "explanation": "Chaque été, la crue déposait un limon fertile sur les rives. Les Égyptiens avaient même calé leur calendrier sur ce cycle.",
+      "xp": 140,
+      "prerequisites": [],
+      "reward": { "name": "Amulette du Nil", "description": "Elle rappelle le cycle de la crue qui nourrissait toute l'Égypte." },
+      "skills": { "raisonnement": 25 }
+    },
+    {
+      "id": "papyrus",
+      "order": 3,
+      "type": "order",
+      "title": "Le Défi du Papyrus",
+      "location": "Table des scribes",
+      "objective": "Remettre dans l'ordre les étapes de fabrication d'un papyrus.",
+      "prompt": "Les scribes ont besoin d'une feuille neuve. Remets les étapes de fabrication dans le bon ordre.",
+      "steps": [
+        { "id": "s1", "label": "Découper la tige en fines lamelles" },
+        { "id": "s2", "label": "Croiser les lamelles en deux couches" },
+        { "id": "s3", "label": "Presser puis laisser sécher" },
+        { "id": "s4", "label": "Polir la feuille avec une pierre" }
+      ],
+      "answer": ["s1", "s2", "s3", "s4"],
+      "hint": "On ne polit qu'une feuille déjà sèche, et on croise avant de presser.",
+      "explanation": "Les lamelles croisées se collent entre elles sous la presse grâce à leur sève. Le polissage rend la surface lisse pour écrire.",
+      "xp": 160,
+      "prerequisites": [],
+      "reward": { "name": "Rouleau de papyrus", "description": "Une feuille neuve, polie et prête pour les scribes." },
+      "skills": { "organisation": 30 }
+    },
+    {
+      "id": "cartouche",
+      "order": 4,
+      "type": "text",
+      "title": "Le Cartouche",
+      "location": "Mur des rois",
+      "objective": "Reconnaître l'anneau qui protège le nom d'un pharaon.",
+      "prompt": "Sur le mur, le nom de chaque roi est entouré d'un anneau ovale, censé le protéger. Comment appelle-t-on cet anneau ? (un seul mot)",
+      "answer": { "accepted": ["cartouche", "un cartouche", "le cartouche", "une cartouche", "la cartouche"] },
+      "hint": "Les soldats de Bonaparte lui ont donné le nom d'un objet qu'ils portaient à la ceinture.",
+      "explanation": "Le cartouche entoure le nom du pharaon : le cercle sans fin symbolise la protection. Les soldats de Bonaparte l'ont ainsi nommé, car sa forme leur rappelait une cartouche de fusil.",
+      "xp": 100,
+      "prerequisites": ["rosetta"],
+      "reward": { "name": "Estampage de cartouche", "description": "Le nom d'un roi, relevé à l'encre sur une feuille de papyrus." },
+      "skills": { "dechiffrement": 15 }
+    },
+    {
+      "id": "seal",
+      "order": 5,
+      "type": "choice",
+      "title": "Le Sceau du Pharaon",
+      "location": "Porte scellée",
+      "objective": "Identifier le pharaon qui a fait bâtir la Grande Pyramide de Gizeh.",
+      "prompt": "Le sceau royal s'illumine : « Qui a fait bâtir la Grande Pyramide de Gizeh, tombeau destiné à son éternité ? »",
+      "choices": [
+        { "id": "a", "label": "Khéops" },
+        { "id": "b", "label": "Ramsès II" },
+        { "id": "c", "label": "Toutânkhamon" },
+        { "id": "d", "label": "Cléopâtre VII" }
+      ],
+      "answer": "a",
+      "hint": "Pense à la IVe dynastie, environ 2 000 ans avant Ramsès II.",
+      "explanation": "La Grande Pyramide a été élevée pour Khéops, vers 2600 av. J.-C. C'est la plus ancienne des trois grandes pyramides de Gizeh.",
+      "xp": 200,
+      "prerequisites": ["rosetta", "nile", "papyrus"],
+      "reward": { "name": "Sceau royal", "description": "Il ouvre la chambre du pharaon." },
+      "skills": { "culture": 20, "dechiffrement": 10 }
+    }
+  ]
+}

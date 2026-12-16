@@ -40,19 +40,42 @@ function createInputTracker(isLocked, onInteract) {
   };
 }
 
-export function createControls({ camera, element, bounds, colliders, onLockChange, onLockError, onInteract }) {
+// Where the player stands and looks. The pose object is reused: it is read every frame and must not allocate.
+function createView(camera) {
   camera.rotation.order = "YXZ";
   let yaw = 0;
   let pitch = 0;
-  let locked = false;
-  const keys = createInputTracker(() => locked, onInteract);
+  const pose = { x: 0, z: 0, yaw: 0 };
 
-  function handleMouseMove(event) {
-    if (!locked) return;
-    yaw -= event.movementX * LOOK_SENSITIVITY;
-    pitch = Math.min(Math.max(pitch - event.movementY * LOOK_SENSITIVITY, -MAX_PITCH), MAX_PITCH);
-    camera.rotation.set(pitch, yaw, 0);
-  }
+  return {
+    get yaw() {
+      return yaw;
+    },
+    turn(movementX, movementY) {
+      yaw -= movementX * LOOK_SENSITIVITY;
+      pitch = Math.min(Math.max(pitch - movementY * LOOK_SENSITIVITY, -MAX_PITCH), MAX_PITCH);
+      camera.rotation.set(pitch, yaw, 0);
+    },
+    getPose() {
+      pose.x = camera.position.x;
+      pose.z = camera.position.z;
+      pose.yaw = yaw;
+      return pose;
+    },
+    setPose(x, z, newYaw) {
+      camera.position.x = x;
+      camera.position.z = z;
+      yaw = newYaw;
+      pitch = 0;
+      camera.rotation.set(0, yaw, 0);
+    },
+  };
+}
+
+export function createControls({ camera, element, bounds, colliders, onLockChange, onLockError, onInteract }) {
+  let locked = false;
+  const view = createView(camera);
+  const keys = createInputTracker(() => locked, onInteract);
 
   function handleLockChange() {
     locked = document.pointerLockElement === element;
@@ -61,7 +84,7 @@ export function createControls({ camera, element, bounds, colliders, onLockChang
   }
 
   const listeners = [
-    [document, "mousemove", handleMouseMove],
+    [document, "mousemove", (event) => locked && view.turn(event.movementX, event.movementY)],
     [document, "keydown", keys.handleKeyDown],
     [document, "keyup", keys.handleKeyUp],
     [document, "pointerlockchange", handleLockChange],
@@ -76,30 +99,8 @@ export function createControls({ camera, element, bounds, colliders, onLockChang
     request?.catch(onLockError);
   }
 
-  // Reused object: the pose is read every frame and must not allocate.
-  const pose = { x: 0, z: 0, yaw: 0 };
-
-  function getPose() {
-    pose.x = camera.position.x;
-    pose.z = camera.position.z;
-    pose.yaw = yaw;
-    return pose;
-  }
-
-  function setPose(x, z, newYaw) {
-    camera.position.x = x;
-    camera.position.z = z;
-    yaw = newYaw;
-    pitch = 0;
-    camera.rotation.set(0, yaw, 0);
-  }
-
   function releaseLock() {
     if (document.pointerLockElement === element) document.exitPointerLock();
-  }
-
-  function update(deltaSeconds) {
-    if (locked) stepPosition(camera.position, yaw, keys.input, deltaSeconds, bounds, colliders);
   }
 
   function dispose() {
@@ -107,5 +108,14 @@ export function createControls({ camera, element, bounds, colliders, onLockChang
     releaseLock();
   }
 
-  return { requestLock, releaseLock, getPose, setPose, update, dispose };
+  return {
+    requestLock,
+    releaseLock,
+    getPose: view.getPose,
+    setPose: view.setPose,
+    update(deltaSeconds) {
+      if (locked) stepPosition(camera.position, view.yaw, keys.input, deltaSeconds, bounds, colliders);
+    },
+    dispose,
+  };
 }

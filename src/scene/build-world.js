@@ -8,6 +8,20 @@ import { createHall } from "./temple/hall.js";
 const FIELD_OF_VIEW = 70;
 const EYE_HEIGHT = 1.7;
 
+function createCamera() {
+  const camera = new PerspectiveCamera(FIELD_OF_VIEW, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.y = EYE_HEIGHT;
+  return camera;
+}
+
+function createScene(hall) {
+  const scene = new Scene();
+  scene.add(hall.object);
+  scene.background = hall.background;
+  scene.fog = hall.fog;
+  return scene;
+}
+
 // Builds the whole 3D side for a universe. Everything created is released by the returned dispose(),
 // and also if the build itself fails halfway.
 export function buildWorld({ root, universe, callbacks }) {
@@ -20,15 +34,10 @@ export function buildWorld({ root, universe, callbacks }) {
   };
 
   try {
-    const scene = new Scene();
     const hall = createHall(universe);
-    scene.add(hall.object);
-    scene.background = hall.background;
-    scene.fog = hall.fog;
     parts.push(hall);
-
-    const camera = new PerspectiveCamera(FIELD_OF_VIEW, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.y = EYE_HEIGHT;
+    const scene = createScene(hall);
+    const camera = createCamera();
 
     let controls = null;
     let elapsed = 0;

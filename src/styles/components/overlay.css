@@ -1,0 +1,30 @@
+body.game {
+  overflow: hidden;
+}
+
+.game-canvas {
+  position: fixed;
+  inset: 0;
+}
+
+.game-canvas canvas {
+  display: block;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: color-mix(in srgb, var(--navy-900) 78%, transparent);
+}
+
+.overlay__card {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  max-width: 520px;
+}
+
+.overlay__card > * { margin: 0; }

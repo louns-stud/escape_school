@@ -13,9 +13,9 @@ Chaque étape se termine par `npm run build` vert puis un commit (voir `rules.md
   - Ajouter la dépendance `three` (déjà actée dans la stack), la justifier dans `memory.md`.
 - [x] 2. État unique (`src/game/state.js`)
   - Un seul module d'état (phase : chargement / jeu / pause / erreur), `getState`, `setPhase`, `subscribe`. Aucune variable globale mutable ailleurs.
-- [~] 3. Rendu de base (`src/scene/renderer.js`, `webgl-check.js`)
+- [x] 3. Rendu de base (`src/scene/renderer.js`, `webgl-check.js`)
   - Vérification WebGL avec écran de repli en français, `renderer.setAnimationLoop` unique, ratio de pixels plafonné à 2, redimensionnement caméra + renderer, fonction `dispose()` complète.
-- [ ] 4. Salle placeholder (`src/scene/room.js`)
+- [~] 4. Salle placeholder (`src/scene/room.js`)
   - Pièce fermée (sol, murs, plafond), éclairage sobre, géométries et matériaux réutilisés et libérés, limites de déplacement.
 - [ ] 5. Contrôles (`src/scene/controls.js`)
   - Vue à la souris (pointer lock) et déplacement par `event.code` (KeyW/A/S/D, qui donne ZQSD sur clavier AZERTY, plus les flèches). Aucune allocation dans la boucle de rendu. Pause automatique à la sortie du pointer lock.

@@ -6,12 +6,12 @@ Objectif : une salle 3D vide mais navigable à la première personne, dans l'arc
 
 Chaque étape se termine par `npm run build` vert puis un commit (voir `rules.md`, section Versionnement).
 
-- [ ] 1. Architecture et entrées Vite
+- [x] 1. Architecture et entrées Vite
   - `index.html` = le jeu ; la vitrine du design system passe en `showcase.html` (`src/showcase-main.js`).
   - `vite.config.js` avec les deux entrées (`index.html`, `showcase.html`).
   - Dossiers : `src/scene/` (three.js), `src/game/` (logique, sans three.js), `src/ui/` (HUD, menus, DOM natif), `src/content/` (textes français et données).
   - Ajouter la dépendance `three` (déjà actée dans la stack), la justifier dans `memory.md`.
-- [ ] 2. État unique (`src/game/state.js`)
+- [~] 2. État unique (`src/game/state.js`)
   - Un seul module d'état (phase : chargement / jeu / pause / erreur), `getState`, `setPhase`, `subscribe`. Aucune variable globale mutable ailleurs.
 - [ ] 3. Rendu de base (`src/scene/renderer.js`, `webgl-check.js`)
   - Vérification WebGL avec écran de repli en français, `renderer.setAnimationLoop` unique, ratio de pixels plafonné à 2, redimensionnement caméra + renderer, fonction `dispose()` complète.

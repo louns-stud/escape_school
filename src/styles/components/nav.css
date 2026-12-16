@@ -1,0 +1,36 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.nav__brand {
+  margin-right: auto;
+  font: 700 var(--text-lg) / 1 var(--font-title);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.nav__link {
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-primary);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.nav__link:hover { color: var(--interactive); }
+
+/* Active state: cyan underline plus aria-current, never color alone. */
+.nav__link[aria-current="page"] {
+  color: var(--interactive);
+  border-bottom-color: var(--interactive);
+}

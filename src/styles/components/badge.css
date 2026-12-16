@@ -1,0 +1,27 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font: 700 var(--text-xs) / 1.2 var(--font-title);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Reward: amber, reserved for achievements. */
+.badge--reward {
+  background: var(--reward);
+  color: var(--text-on-accent);
+}
+
+.badge--status {
+  background: var(--interactive);
+  color: var(--text-on-accent);
+}
+
+.badge--neutral {
+  background: transparent;
+  border: 1px solid var(--slate-600);
+  color: var(--text-primary);
+}

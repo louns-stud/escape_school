@@ -20,10 +20,13 @@
 - Rendu 3D : **three.js**.
 - Langage : **JavaScript** (ES modules).
 - Bundler / serveur de dev : **Vite**.
+- Polices : Inter et Rajdhani via `@fontsource` (auto-hébergées).
 - Framework UI, gestion d'état : **à définir** (par défaut, aucun framework : DOM natif pour le HUD).
 
 ## Architecture
-À définir au démarrage du code. Structure cible à valider : scène 3D (salles, objets), logique de jeu (énigmes, progression), interface (HUD, menus), contenu pédagogique séparé du code.
+Design system de la plateforme : `src/styles/` (tokens, base, composants, scopes) et page vitrine `src/showcase/`. Charte visuelle dans `.agent/memory.md`.
+
+À définir pour le reste : Structure cible à valider : scène 3D (salles, objets), logique de jeu (énigmes, progression), interface (HUD, menus), contenu pédagogique séparé du code.
 
 ## Commandes clés
 À renseigner dès que l'outillage est choisi :
@@ -34,4 +37,4 @@
 - Test : _à définir_
 - Lint : _à définir_
 
-(Scripts Vite standard, à vérifier une fois le projet initialisé.)
+(Scripts Vite vérifiés le 2026-12-16 : `npm run build` passe ; la page vitrine du design system est servie par `npm run dev`.)

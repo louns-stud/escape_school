@@ -1,0 +1,34 @@
+/*
+ * Platform vs game universe.
+ * Platform tokens live on :root. A game universe sits in [data-universe="<name>"] and
+ * redefines the semantic tokens with its own identity, so shared components (nav, buttons,
+ * progress) can be reused without leaking the platform's cyan and amber into the scenery.
+ * The hex values below belong to the universe, not to the platform palette.
+ */
+[data-universe="archaeology"] {
+  --bg-app: #1b1a15;
+  --bg-surface: #2a2820;
+  --bg-card: #3b3627;
+  --border-subtle: #5a4d33;
+
+  --text-primary: #eadfbf;
+  --text-muted: #c4b78f;
+  --text-on-accent: #1b1a15;
+
+  --interactive: #b98a46;
+  --interactive-hover: #d1a45e;
+  --interactive-soft: rgb(185 138 70 / 0.16);
+  --cta: #8fa05a;
+  --cta-hover: #a5b56e;
+  --reward: #e6bb4d;
+  --focus-ring: #e6bb4d;
+
+  --font-title: "Palatino Linotype", Palatino, Georgia, serif;
+  --radius-card: 4px;
+  --radius-btn: 3px;
+  --shadow-card: 0 6px 18px rgb(0 0 0 / 0.45);
+  --glow-cyan: 0 0 0 1px #e6bb4d;
+
+  background: var(--bg-app);
+  color: var(--text-primary);
+}

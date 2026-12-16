@@ -1,0 +1,56 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  font: 600 var(--text-md) / 1 var(--font-title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Primary: important actions only (amber). */
+.btn--primary {
+  background: var(--cta);
+  color: var(--text-on-accent);
+}
+.btn--primary:hover:not(:disabled) { background: var(--cta-hover); }
+
+/* Secondary: interactions (cyan). */
+.btn--secondary {
+  background: var(--interactive);
+  color: var(--text-on-accent);
+}
+.btn--secondary:hover:not(:disabled) {
+  background: var(--interactive-hover);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Ghost: low emphasis. */
+.btn--ghost {
+  background: transparent;
+  border-color: var(--slate-600);
+  color: var(--text-primary);
+}
+.btn--ghost:hover:not(:disabled) {
+  border-color: var(--interactive);
+  background: var(--interactive-soft);
+}

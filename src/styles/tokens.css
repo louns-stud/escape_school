@@ -1,0 +1,69 @@
+/* Platform design tokens. Primitives are the six official colors; components only use semantic tokens. */
+:root {
+  /* Primitives */
+  --navy-900: #0b132b;
+  --night-800: #1c2541;
+  --slate-600: #3a506b;
+  --cyan-400: #5bc0de;
+  --sand-200: #f4d6b0;
+  --amber-600: #d97706;
+  /* Derived, outside the official palette: errors only, always paired with icon and text. */
+  --danger-400: #e07a7a;
+
+  /* Semantic: surfaces */
+  --bg-app: var(--navy-900);
+  --bg-surface: var(--night-800);
+  --bg-card: var(--slate-600);
+  --border-subtle: color-mix(in srgb, var(--slate-600) 80%, var(--sand-200) 20%);
+
+  /* Semantic: text */
+  --text-primary: var(--sand-200);
+  --text-muted: color-mix(in srgb, var(--sand-200) 72%, var(--navy-900));
+  --text-on-accent: var(--navy-900);
+
+  /* Semantic: interaction */
+  --interactive: var(--cyan-400);
+  --interactive-hover: color-mix(in srgb, var(--cyan-400) 82%, white);
+  --interactive-soft: color-mix(in srgb, var(--cyan-400) 14%, transparent);
+  --cta: var(--amber-600);
+  --cta-hover: color-mix(in srgb, var(--amber-600) 85%, white);
+  --reward: var(--amber-600);
+  --danger: var(--danger-400);
+  --focus-ring: var(--cyan-400);
+
+  /* Typography */
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-title: "Rajdhani", "Inter Variable", system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --leading-body: 1.6;
+  --leading-title: 1.15;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-btn: 10px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 24px rgb(0 0 0 / 0.28);
+  /* Only on hover, focus and active states, never permanent. */
+  --glow-cyan: 0 0 0 1px var(--cyan-400), 0 0 14px color-mix(in srgb, var(--cyan-400) 45%, transparent);
+
+  /* Motion */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

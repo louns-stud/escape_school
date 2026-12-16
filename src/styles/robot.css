@@ -1,0 +1,48 @@
+dialog.bot {
+  margin: auto;
+  width: min(94vw, 29rem);
+  height: min(90dvh, 37rem);
+  padding: 1rem;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  font: var(--text-sm)/1.5 var(--font-body);
+}
+.bot[open] { display: grid; grid-template-rows: auto minmax(5rem, 1fr) auto auto; gap: .85rem; }
+.bot::backdrop { background: color-mix(in srgb, var(--bg-app) 75%, transparent); }
+.bot header, .bot form, .bot-actions { display: flex; align-items: center; gap: .45rem; }
+.bot header strong { flex: 1; font: bold var(--text-lg) var(--font-title); }
+.bot-face {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  width: 2.6rem;
+  height: 2rem;
+  border: 3px solid var(--interactive);
+  border-radius: .8rem;
+  background: var(--bg-app);
+}
+.bot-face::before, .bot-face::after {
+  content: "";
+  background: var(--interactive);
+  width: .32rem;
+  height: .65rem;
+  border-radius: 1rem;
+}
+.bot-log { overflow: auto; padding: .3rem; }
+.bot-log p { width: fit-content; max-width: 90%; padding: .65rem .85rem; margin-bottom: .65rem; overflow-wrap: anywhere; }
+.bot-answer { background: var(--bg-app); border-radius: .15rem 1rem 1rem; }
+.bot-question { margin-left: auto; background: var(--bg-card); border-radius: 1rem 1rem .15rem; }
+.bot-actions { flex-wrap: wrap; }
+.bot input, .bot button {
+  font: inherit;
+  color: inherit;
+  background: var(--bg-app);
+  padding: .5rem;
+  border-radius: .65rem;
+  border: 1px solid var(--border-subtle);
+}
+.bot input { flex: 1; min-width: 0; }
+.bot button { cursor: pointer; color: var(--interactive); background: var(--interactive-soft); }
+.bot button:hover, .bot form button { background: var(--interactive); color: var(--text-on-accent); }

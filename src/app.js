@@ -39,6 +39,7 @@ function createInteraction(ui) {
   }
 
   return {
+    getTarget: () => target?.puzzleId,
     refreshPrompt,
     setTarget(next) {
       target = next;
@@ -131,6 +132,7 @@ export function startGame(root) {
     getWorld: () => world,
   });
   ui = createGameUi(root, gameState, {
+    robotOptions: { getPose: () => world.controls.getPose(), releaseLock: () => world.controls.releaseLock(), getTarget: interaction.getTarget },
     onResume({ difficulty }) {
       if (!gameState.getState().progress) gameState.startRun({ difficulty });
       world.controls.requestLock();

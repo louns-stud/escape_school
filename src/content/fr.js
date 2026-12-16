@@ -38,7 +38,7 @@ export const CONTROLS = [
 ];
 
 export const HUD = {
-  hint: "Échap : pause · E : examiner · I : sac",
+  hint: "Échap : pause · E : examiner · I : sac · B : Bip 🤖",
   crosshair: "Viseur",
 };
 

@@ -1,3 +1,4 @@
+import { createRobotPanel } from "./robot.js";
 import { MENU } from "../content/fr.js";
 import { createErrorScreen } from "./error-screen.js";
 import { createHud } from "./hud.js";
@@ -10,12 +11,14 @@ import { createStatsPanel } from "./stats-panel.js";
 import { createVictoryScreen } from "./victory-screen.js";
 
 // Window and screen callbacks: onResume (menu), onClosePanel (puzzle and bag), onReplay (victory).
-export function createGameUi(root, state, { onResume, onClosePanel, onReplay }) {
+export function createGameUi(root, state, { onResume, onClosePanel, onReplay, robotOptions }) {
+  const robot = createRobotPanel(root, state, robotOptions);
   const hud = createHud(root, state);
   const pauseMenu = createPauseMenu(root, state, { onResume });
-  const puzzleWindow = createPuzzleWindow(root, state, { onClose: onClosePanel });
+  const puzzleWindow = createPuzzleWindow(root, state, { onRobot: robot.open, onClose: onClosePanel });
   const parts = [
     createLoadingScreen(root, state),
+    robot,
     hud,
     createStatsPanel(root, state),
     pauseMenu,

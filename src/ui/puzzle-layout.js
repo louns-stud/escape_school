@@ -1,3 +1,4 @@
+import { BOT } from "../content/robot-fr.js";
 import { MENU, PUZZLE } from "../content/fr.js";
 import { el } from "./dom.js";
 
@@ -20,6 +21,7 @@ export function createPuzzleLayout() {
     lockNotice: el("p", { className: "alert alert--error", text: MENU.lockDenied, attrs: { role: "alert", hidden: "" } }),
     submit: button(PUZZLE.submit, "primary", { type: "submit" }),
     hintButton: button(PUZZLE.hint, "secondary"),
+    robot: button(BOT.open, "secondary"),
     closeButton: button(PUZZLE.close, "ghost"),
   };
   const actions = el("div", { className: "puzzle__actions" }, [parts.submit, parts.hintButton]);
@@ -36,6 +38,7 @@ export function createPuzzleLayout() {
     parts.feedbackBox,
     parts.resultBox,
     parts.lockNotice,
+    parts.robot,
     parts.closeButton,
   ]);
   parts.overlay = el(

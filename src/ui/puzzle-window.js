@@ -63,8 +63,9 @@ function bindActions(layout, { state, onClose, refresh, getForm, setResult }) {
   });
 }
 
-export function createPuzzleWindow(root, state, { onClose }) {
+export function createPuzzleWindow(root, state, { onClose, onRobot }) {
   const layout = createPuzzleLayout();
+  layout.robot.onclick = onRobot;
   root.append(layout.overlay);
   let shown = null; // { puzzleId, form } for the puzzle currently on screen
   let lastResult = null;

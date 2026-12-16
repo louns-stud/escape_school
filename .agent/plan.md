@@ -14,3 +14,7 @@ Chaque étape se termine par `npm run build` et `npm test` verts puis un commit.
 - [x] 6. Interaction : visée, invite HUD, E sur l'objet ciblé, états visuels.
 - [x] 7. Sac d'objets (I), minimap, porte et écran de victoire, rejouer.
 - [x] 8. Vérification de bout en bout, performance, libération mémoire, documentation.
+
+## Robot assistant
+
+- [x] 9. Conversation locale, guidage contextuel et aide pédagogique progressive.

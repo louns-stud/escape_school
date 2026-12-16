@@ -47,7 +47,7 @@ Reste à construire : énigmes et cours en données, objets manipulables, univer
 - Dev : `npm run dev`
 - Build : `npm run build`
 - Prévisualiser le build : `npm run preview`
-- Test : _à définir_
+- Test : `npm test` (Vitest, tests dans `tests/`)
 - Lint : _à définir_
 
 (Scripts Vite vérifiés le 2026-12-16 : `npm run build` passe ; le jeu est sur `/`, la vitrine du design system sur `/showcase.html`.)

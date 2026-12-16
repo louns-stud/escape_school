@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Scene } from "three";
-import { gameState } from "./game/state.js";
+import { gameState, PHASES } from "./game/state.js";
+import { createControls } from "./scene/controls.js";
 import { createRenderer } from "./scene/renderer.js";
 import { createRoom } from "./scene/room.js";
 import { isWebGLAvailable } from "./scene/webgl-check.js";
@@ -8,6 +9,13 @@ import { el } from "./ui/dom.js";
 
 const FIELD_OF_VIEW = 70;
 const EYE_HEIGHT = 1.7;
+
+// Losing pointer lock (Escape, alt-tab) pauses the game; gaining it resumes play.
+function syncPhaseWithLock(locked) {
+  const { phase } = gameState.getState();
+  if (locked && phase === PHASES.PAUSED) gameState.setPhase(PHASES.PLAYING);
+  else if (!locked && phase === PHASES.PLAYING) gameState.setPhase(PHASES.PAUSED);
+}
 
 export function startGame(root) {
   const errorScreen = createErrorScreen(root, gameState);
@@ -38,14 +46,23 @@ export function startGame(root) {
     disposables.push(room);
     const camera = new PerspectiveCamera(FIELD_OF_VIEW, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, EYE_HEIGHT, 0);
+    let controls = null;
     const renderer = createRenderer({
       container,
       scene,
       camera,
-      onFrame() {},
+      onFrame: (delta) => controls?.update(delta),
       onContextLost: () => gameState.fail("webgl-context-lost"),
     });
-    disposables.push({ dispose: () => container.remove() }, renderer);
+    controls = createControls({
+      camera,
+      element: renderer.domElement,
+      bounds: room.bounds,
+      onLockChange: syncPhaseWithLock,
+      onLockError: () => gameState.setPhase(PHASES.PAUSED),
+    });
+    disposables.push({ dispose: () => container.remove() }, renderer, controls);
+    gameState.setPhase(PHASES.PAUSED);
   } catch (error) {
     // Keep the error screen alive so the player sees why the game did not start.
     gameState.fail("scene-init-failed");

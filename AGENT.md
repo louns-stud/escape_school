@@ -24,12 +24,25 @@
 - Framework UI, gestion d'état : **à définir** (par défaut, aucun framework : DOM natif pour le HUD).
 
 ## Architecture
-Design system de la plateforme : `src/styles/` (tokens, base, composants, scopes) et page vitrine `src/showcase/`. Charte visuelle dans `.agent/memory.md`.
+Deux entrées Vite : `index.html` (le jeu, `src/main.js`) et `showcase.html` (vitrine du design system, `src/showcase-main.js`).
 
-À définir pour le reste : Structure cible à valider : scène 3D (salles, objets), logique de jeu (énigmes, progression), interface (HUD, menus), contenu pédagogique séparé du code.
+- `src/app.js` : assemble état, scène et interface ; point d'entrée `startGame(root)` ; libère tout au rechargement à chaud.
+- `src/game/` : logique de jeu, **sans three.js**. `state.js` est le module d'état unique (phases `loading`, `paused`, `playing`, `error`, transitions contrôlées) ; `movement.js` calcule le déplacement borné.
+- `src/scene/` : tout ce qui touche three.js. `renderer.js` (boucle unique, redimensionnement, libération), `webgl-check.js`, `room.js` (salle placeholder), `controls.js` (pointer lock, clavier).
+- `src/ui/` : interface en DOM natif (chargement, HUD, menu pause, écran d'erreur), pilotée par l'état.
+- `src/content/` : textes affichés au joueur, en français.
+- `src/styles/` : design system de la plateforme (tokens, base, composants, scopes) ; charte dans `.agent/memory.md`.
+
+Cycle de jeu : `loading` puis `paused` (menu « Commencer ») ; le contrôle souris (pointer lock) bascule en `playing` ; Échap ou perte du focus renvoie en `paused`. Toute erreur bloquante passe par `gameState.fail(clé)` ; le message français correspondant est dans `src/content/fr.js`.
+
+Reste à construire : énigmes et cours en données, objets manipulables, univers de jeu (voir `.agent/todo.md`).
+
+## Contrôles
+- Déplacement : Z Q S D (touches W A S D sur clavier QWERTY) ou flèches.
+- Regard : souris (le clic sur « Commencer » / « Reprendre » capture le pointeur).
+- Pause : Échap (ou sortie du pointer lock).
 
 ## Commandes clés
-À renseigner dès que l'outillage est choisi :
 - Installer : `npm install`
 - Dev : `npm run dev`
 - Build : `npm run build`
@@ -37,4 +50,4 @@ Design system de la plateforme : `src/styles/` (tokens, base, composants, scopes
 - Test : _à définir_
 - Lint : _à définir_
 
-(Scripts Vite vérifiés le 2026-12-16 : `npm run build` passe ; la page vitrine du design system est servie par `npm run dev`.)
+(Scripts Vite vérifiés le 2026-12-16 : `npm run build` passe ; le jeu est sur `/`, la vitrine du design system sur `/showcase.html`.)

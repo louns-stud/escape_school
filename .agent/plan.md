@@ -21,5 +21,5 @@ Chaque étape se termine par `npm run build` vert puis un commit (voir `rules.md
   - Vue à la souris (pointer lock) et déplacement par `event.code` (KeyW/A/S/D, qui donne ZQSD sur clavier AZERTY, plus les flèches). Aucune allocation dans la boucle de rendu. Pause automatique à la sortie du pointer lock.
 - [x] 6. Interface (`src/ui/`)
   - Écran de chargement, HUD minimal (aide aux contrôles), menu pause avec « Reprendre », tous construits sans `innerHTML` sur contenu non maîtrisé. Style via les composants du design system. Textes dans `src/content/fr.js`.
-- [~] 7. Vérification et documentation
+- [x] 7. Vérification et documentation
   - Build, test manuel (dev), WebGL indisponible, resize, pause/reprise, absence d'allocation dans la boucle, hex hors tokens. Renseigner l'architecture et les contrôles dans `AGENT.md`.

@@ -15,16 +15,35 @@ const KEY_ACTIONS = Object.freeze({
   ArrowRight: "right",
 });
 
+function createInputTracker(isLocked) {
+  const input = { forward: false, backward: false, left: false, right: false };
+
+  function release() {
+    for (const action of Object.keys(input)) input[action] = false;
+  }
+
+  function handleKey(event, pressed) {
+    const action = KEY_ACTIONS[event.code];
+    if (!action || !isLocked()) return;
+    input[action] = pressed;
+    // Arrow keys would otherwise scroll the page.
+    event.preventDefault();
+  }
+
+  return {
+    input,
+    release,
+    handleKeyDown: (event) => handleKey(event, true),
+    handleKeyUp: (event) => handleKey(event, false),
+  };
+}
+
 export function createControls({ camera, element, bounds, onLockChange, onLockError }) {
   camera.rotation.order = "YXZ";
   let yaw = 0;
   let pitch = 0;
   let locked = false;
-  const input = { forward: false, backward: false, left: false, right: false };
-
-  function releaseKeys() {
-    for (const action of Object.keys(input)) input[action] = false;
-  }
+  const keys = createInputTracker(() => locked);
 
   function handleMouseMove(event) {
     if (!locked) return;
@@ -33,29 +52,21 @@ export function createControls({ camera, element, bounds, onLockChange, onLockEr
     camera.rotation.set(pitch, yaw, 0);
   }
 
-  function handleKey(event, pressed) {
-    const action = KEY_ACTIONS[event.code];
-    if (!action || !locked) return;
-    input[action] = pressed;
-    // Arrow keys would otherwise scroll the page.
-    event.preventDefault();
-  }
-
-  const handleKeyDown = (event) => handleKey(event, true);
-  const handleKeyUp = (event) => handleKey(event, false);
-
   function handleLockChange() {
     locked = document.pointerLockElement === element;
-    if (!locked) releaseKeys();
+    if (!locked) keys.release();
     onLockChange(locked);
   }
 
-  document.addEventListener("mousemove", handleMouseMove);
-  document.addEventListener("keydown", handleKeyDown);
-  document.addEventListener("keyup", handleKeyUp);
-  document.addEventListener("pointerlockchange", handleLockChange);
-  document.addEventListener("pointerlockerror", onLockError);
-  window.addEventListener("blur", releaseKeys);
+  const listeners = [
+    [document, "mousemove", handleMouseMove],
+    [document, "keydown", keys.handleKeyDown],
+    [document, "keyup", keys.handleKeyUp],
+    [document, "pointerlockchange", handleLockChange],
+    [document, "pointerlockerror", onLockError],
+    [window, "blur", keys.release],
+  ];
+  for (const [target, type, handler] of listeners) target.addEventListener(type, handler);
 
   function requestLock() {
     // Recent browsers return a promise that rejects when the request is refused.
@@ -64,16 +75,11 @@ export function createControls({ camera, element, bounds, onLockChange, onLockEr
   }
 
   function update(deltaSeconds) {
-    if (locked) stepPosition(camera.position, yaw, input, deltaSeconds, bounds);
+    if (locked) stepPosition(camera.position, yaw, keys.input, deltaSeconds, bounds);
   }
 
   function dispose() {
-    document.removeEventListener("mousemove", handleMouseMove);
-    document.removeEventListener("keydown", handleKeyDown);
-    document.removeEventListener("keyup", handleKeyUp);
-    document.removeEventListener("pointerlockchange", handleLockChange);
-    document.removeEventListener("pointerlockerror", onLockError);
-    window.removeEventListener("blur", releaseKeys);
+    for (const [target, type, handler] of listeners) target.removeEventListener(type, handler);
     if (document.pointerLockElement === element) document.exitPointerLock();
   }
 

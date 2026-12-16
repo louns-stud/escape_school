@@ -1,6 +1,7 @@
 import { PerspectiveCamera, Scene } from "three";
 import { gameState } from "./game/state.js";
 import { createRenderer } from "./scene/renderer.js";
+import { createRoom } from "./scene/room.js";
 import { isWebGLAvailable } from "./scene/webgl-check.js";
 import { createErrorScreen } from "./ui/error-screen.js";
 import { el } from "./ui/dom.js";
@@ -32,6 +33,9 @@ export function startGame(root) {
     const container = el("div", { className: "game-canvas" });
     root.prepend(container);
     const scene = new Scene();
+    const room = createRoom();
+    scene.add(room.object);
+    disposables.push(room);
     const camera = new PerspectiveCamera(FIELD_OF_VIEW, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, EYE_HEIGHT, 0);
     const renderer = createRenderer({

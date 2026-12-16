@@ -13,4 +13,4 @@ Chaque étape se termine par `npm run build` et `npm test` verts puis un commit.
 - [x] 5. Progression et état (`progress.js`, extension de `state.js`, phase `puzzle`) + tests.
 - [x] 6. Chargement réel du cours dans `app.js` pendant la phase `loading`.
 - [x] 7. Interface de démo : fenêtre d'énigme (3 types), HUD PV/XP/niveau, difficulté, touche E.
-- [~] 8. Vérification de bout en bout et documentation.
+- [x] 8. Vérification de bout en bout et documentation.

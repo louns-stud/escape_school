@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Scene } from "three";
+import { CourseLoadError, loadCourse } from "./content/course-loader.js";
 import { gameState, PHASES } from "./game/state.js";
 import { createControls } from "./scene/controls.js";
 import { createRenderer } from "./scene/renderer.js";
@@ -51,7 +52,27 @@ function buildScene(root, ui) {
   return { parts, requestLock: controls.requestLock };
 }
 
+// Loads the course while the loading screen is up; the game only opens its menu once it is valid.
+async function loadCourseIntoState(signal) {
+  try {
+    const course = await loadCourse(undefined, { signal });
+    if (gameState.getState().phase !== PHASES.LOADING) return;
+    gameState.setCourse(course);
+    gameState.setPhase(PHASES.PAUSED);
+  } catch (error) {
+    // A cancelled load (dispose, hot reload) is not a failure.
+    if (signal.aborted) return;
+    if (error instanceof CourseLoadError) {
+      gameState.fail(error.errorKey);
+      return;
+    }
+    gameState.fail("unexpected-error");
+    throw error;
+  }
+}
+
 export function startGame(root) {
+  const loading = new AbortController();
   let requestLock = null;
   const ui = createGameUi(root, gameState, { onResume: () => requestLock() });
   let sceneParts = [];
@@ -63,6 +84,7 @@ export function startGame(root) {
   }
 
   function dispose() {
+    loading.abort();
     disposeScene();
     ui.dispose();
   }
@@ -76,7 +98,6 @@ export function startGame(root) {
     const built = buildScene(root, ui);
     sceneParts = built.parts;
     requestLock = built.requestLock;
-    gameState.setPhase(PHASES.PAUSED);
   } catch (error) {
     // Keep the UI alive so the player sees why the game did not start.
     gameState.fail("scene-init-failed");
@@ -84,5 +105,6 @@ export function startGame(root) {
     throw error;
   }
 
+  loadCourseIntoState(loading.signal);
   return { dispose };
 }

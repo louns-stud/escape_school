@@ -4,6 +4,7 @@ import { el } from "../ui/dom.js";
 import { createControls } from "./controls.js";
 import { createRenderer } from "./renderer.js";
 import { createHall } from "./temple/hall.js";
+import { createProps } from "./temple/props/create-props.js";
 
 const FIELD_OF_VIEW = 70;
 const EYE_HEIGHT = 1.7;
@@ -24,7 +25,7 @@ function createScene(hall) {
 
 // Builds the whole 3D side for a universe. Everything created is released by the returned dispose(),
 // and also if the build itself fails halfway.
-export function buildWorld({ root, universe, callbacks }) {
+export async function buildWorld({ root, universe, callbacks, signal }) {
   const container = el("div", { className: "game-canvas" });
   root.prepend(container);
   const parts = [{ dispose: () => container.remove() }];
@@ -36,7 +37,10 @@ export function buildWorld({ root, universe, callbacks }) {
   try {
     const hall = createHall(universe);
     parts.push(hall);
+    const props = await createProps({ universe, materials: hall.materials, signal });
+    parts.push(props);
     const scene = createScene(hall);
+    scene.add(props.object);
     const camera = createCamera();
 
     let controls = null;
@@ -49,6 +53,7 @@ export function buildWorld({ root, universe, callbacks }) {
         elapsed += delta;
         controls?.update(delta);
         hall.update(elapsed);
+        props.update(elapsed);
       },
       onContextLost: callbacks.onContextLost,
     });
@@ -65,7 +70,7 @@ export function buildWorld({ root, universe, callbacks }) {
     parts.push(controls);
     controls.setPose(universe.start.x, universe.start.z, universe.start.yaw);
 
-    return { controls, renderer, scene, dispose };
+    return { controls, props, renderer, scene, dispose };
   } catch (error) {
     dispose();
     throw error;

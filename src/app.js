@@ -1,7 +1,7 @@
 import { loadCourse } from "./content/course-loader.js";
 import { DataLoadError } from "./content/data-loader.js";
 import { loadUniverse } from "./content/universe-loader.js";
-import { getSummary, selectNextPuzzle } from "./game/progress.js";
+import { getStatuses, getSummary, selectNextPuzzle } from "./game/progress.js";
 import { gameState, PHASES } from "./game/state.js";
 import { UniverseFormatError, validateUniverseForCourse } from "./game/universe-schema.js";
 import { buildWorld } from "./scene/build-world.js";
@@ -26,6 +26,10 @@ function openNextPuzzle(ui) {
   else ui.showNotice(getSummary(course, progress).completed ? "course-completed" : "nothing-available");
 }
 
+function syncProps(world, { course, progress }) {
+  if (world && course) world.props.setStatuses(getStatuses(course, progress));
+}
+
 function checkUniverseMatchesCourse(universe, course) {
   try {
     validateUniverseForCourse(universe, course);
@@ -35,9 +39,9 @@ function checkUniverseMatchesCourse(universe, course) {
   }
 }
 
-function buildOrFail(options) {
+async function buildOrFail(options) {
   try {
-    return buildWorld(options);
+    return await buildWorld(options);
   } catch (error) {
     gameState.fail("scene-init-failed");
     throw error;
@@ -53,9 +57,10 @@ async function boot({ root, ui, signal, onWorld }) {
     if (gameState.getState().phase !== PHASES.LOADING) return;
     gameState.setCourse(course);
     gameState.setUniverse(universe);
-    const world = buildOrFail({
+    const world = await buildOrFail({
       root,
       universe,
+      signal,
       callbacks: {
         onContextLost: () => gameState.fail("webgl-context-lost"),
         onLockChange: syncPhaseWithLock,
@@ -68,6 +73,8 @@ async function boot({ root, ui, signal, onWorld }) {
       return;
     }
     onWorld(world);
+    syncProps(world, gameState.getState());
+    if (world.props.warnings.length > 0) ui.showWarning("model-fallback");
     gameState.setPhase(PHASES.PAUSED);
   } catch (error) {
     // A cancelled load (dispose, hot reload) is not a failure.
@@ -93,9 +100,10 @@ export function startGame(root) {
     onClosePuzzle: () => world.controls.requestLock(),
   });
 
-  // The pointer lock would trap the mouse; a puzzle window needs it free.
-  const stopWatching = gameState.subscribe((state) => {
+  // The pointer lock would trap the mouse; a puzzle window needs it free. Objects mirror the progression.
+  const stopWatching = gameState.subscribe((state, previous) => {
     if (state.phase === PHASES.PUZZLE) world?.controls.releaseLock();
+    if (state.progress !== previous.progress || state.course !== previous.course) syncProps(world, state);
   });
 
   function dispose() {

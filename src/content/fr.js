@@ -25,6 +25,7 @@ export const MENU = {
   resume: "Reprendre",
   controlsTitle: "Contrôles",
   qwertyNote: "Sur un clavier QWERTY, utilise W A S D.",
+  modelFallback: "Certains objets 3D n'ont pas pu être chargés : des versions simplifiées sont utilisées.",
   lockDenied: "Le navigateur a refusé le contrôle de la souris. Clique à nouveau sur le bouton.",
 };
 

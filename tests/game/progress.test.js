@@ -4,6 +4,7 @@ import {
   createProgress,
   getPuzzleView,
   getStatus,
+  getStatuses,
   getSummary,
   selectNextPuzzle,
   submitAnswer,
@@ -48,6 +49,23 @@ describe("statuses and ordering", () => {
     for (const id of ["rosetta", "nile", "papyrus", "cartouche", "seal"]) progress = solve(progress, id);
     expect(selectNextPuzzle(COURSE, progress)).toBeNull();
     expect(getSummary(COURSE, progress).completed).toBe(true);
+  });
+});
+
+describe("getStatuses", () => {
+  it("describes a fresh run before any progress exists", () => {
+    expect(getStatuses(COURSE, null)).toEqual({
+      rosetta: "available",
+      nile: "available",
+      papyrus: "available",
+      cartouche: "locked",
+      seal: "locked",
+    });
+  });
+
+  it("follows the progression", () => {
+    const statuses = getStatuses(COURSE, solve(start(), "rosetta"));
+    expect(statuses).toMatchObject({ rosetta: "solved", cartouche: "available", seal: "locked" });
   });
 });
 

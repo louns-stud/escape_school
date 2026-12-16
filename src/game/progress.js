@@ -28,6 +28,12 @@ export function getStatus(course, progress, puzzleId) {
   return isLocked(prerequisites, progress.solved) ? "locked" : "available";
 }
 
+// Status of every puzzle by id. Without a run yet (start menu) it describes a fresh run.
+export function getStatuses(course, progress) {
+  const state = progress ?? { solved: [] };
+  return Object.fromEntries(course.puzzles.map((puzzle) => [puzzle.id, getStatus(course, state, puzzle.id)]));
+}
+
 export function selectNextPuzzle(course, progress) {
   const open = course.puzzles
     .filter((puzzle) => getStatus(course, progress, puzzle.id) === "available")

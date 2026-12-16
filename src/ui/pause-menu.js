@@ -28,6 +28,7 @@ function buildCard() {
   const title = el("h1", { attrs: { id: "pause-title" } });
   const action = el("button", { className: "btn btn--primary", attrs: { type: "button" } });
   const lockNotice = el("p", { className: "alert alert--error", text: MENU.lockDenied, attrs: { role: "alert", hidden: "" } });
+  const warning = el("p", { className: "overlay__note", attrs: { hidden: "" } });
   const difficulty = createDifficultyPicker();
   const card = el("div", { className: "card overlay__card" }, [
     title,
@@ -35,17 +36,18 @@ function buildCard() {
     el("dl", { className: "controls" }, CONTROLS.flatMap(controlRow)),
     el("p", { className: "overlay__note", text: MENU.qwertyNote }),
     difficulty.element,
+    warning,
     lockNotice,
     action,
   ]);
   const attrs = { role: "dialog", "aria-modal": "true", "aria-labelledby": "pause-title", hidden: "" };
   const menu = el("div", { className: "overlay", attrs }, [card]);
-  return { menu, title, action, lockNotice, difficulty };
+  return { menu, title, action, lockNotice, warning, difficulty };
 }
 
 export function createPauseMenu(root, state, { onResume }) {
   let hasStarted = false;
-  const { menu, title, action, lockNotice, difficulty } = buildCard();
+  const { menu, title, action, lockNotice, warning, difficulty } = buildCard();
   root.append(menu);
 
   action.addEventListener("click", () => {
@@ -71,6 +73,10 @@ export function createPauseMenu(root, state, { onResume }) {
   return {
     showLockError() {
       lockNotice.hidden = false;
+    },
+    showWarning(text) {
+      warning.textContent = text;
+      warning.hidden = false;
     },
     dispose() {
       unsubscribe();

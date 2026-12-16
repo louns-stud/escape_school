@@ -1,3 +1,4 @@
+import { MENU } from "../content/fr.js";
 import { createErrorScreen } from "./error-screen.js";
 import { createHud } from "./hud.js";
 import { createLoadingScreen } from "./loading-screen.js";
@@ -24,6 +25,7 @@ export function createGameUi(root, state, { onResume, onClosePuzzle }) {
       puzzleWindow.showLockError();
     },
     showNotice: hud.showNotice,
+    showWarning: (key) => pauseMenu.showWarning(key === "model-fallback" ? MENU.modelFallback : ""),
     dispose() {
       for (const part of parts) part.dispose();
     },

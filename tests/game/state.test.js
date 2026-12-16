@@ -177,3 +177,16 @@ describe("game state bag and victory", () => {
     expect(() => state.setPhase(PHASES.PLAYING)).toThrow(/Invalid phase transition/);
   });
 });
+
+describe("game state reset", () => {
+  it("forgets the course, the run and the phase so a new game can start from loading", () => {
+    const COURSE = JSON.parse(readFileSync("public/data/courses/egypte-antique.json", "utf8"));
+    const state = createGameState();
+    state.setCourse(COURSE);
+    state.setPhase(PHASES.PAUSED);
+    state.startRun({ difficulty: "easy", seed: "s" });
+    state.reset();
+    expect(state.getState()).toMatchObject({ phase: PHASES.LOADING, course: null, progress: null, errorKey: null });
+    expect(() => state.setCourse(COURSE)).not.toThrow();
+  });
+});

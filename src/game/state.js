@@ -42,8 +42,14 @@ export function createGameState() {
     return () => listeners.delete(listener);
   }
 
+  // Used when the whole game is torn down (hot reload) so that the next one starts from loading.
+  // Subscribers belong to the game being disposed and have already unsubscribed.
+  function reset() {
+    current = snapshot({});
+  }
+
   const runActions = createRunActions({ getState: () => current, commit, setPhase });
-  return { getState: () => current, setPhase, fail, subscribe, ...runActions };
+  return { getState: () => current, setPhase, fail, subscribe, reset, ...runActions };
 }
 
 export const gameState = createGameState();

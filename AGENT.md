@@ -26,26 +26,29 @@
 ## Architecture
 Deux entrées Vite : `index.html` (le jeu, `src/main.js`) et `showcase.html` (vitrine du design system, `src/showcase-main.js`).
 
-- `src/app.js` : assemble état, scène et interface ; point d'entrée `startGame(root)` ; charge le cours pendant `loading` ; libère tout au rechargement à chaud.
+- `src/app.js` : assemble état, scène et interface ; point d'entrée `startGame(root)` ; charge le cours et l'univers pendant `loading`, puis construit le monde 3D ; libère tout (y compris au rechargement à chaud, via `gameState.reset()`). `src/ending.js` : porte finale puis victoire.
 - `src/game/` : logique de jeu, **sans three.js**.
-  - `phases.js`, `state.js`, `run-actions.js` : module d'état unique (phases `loading`, `paused`, `playing`, `puzzle`, `error`, plus `course`, `progress`, énigme active).
-  - `progress.js` : progression pure (réponses, indices, vues publiques sans la solution, résumé). `rules.js` : PV, XP, niveaux, difficultés, indices, compétences, prérequis.
-  - `puzzle-types.js` (choix, ordre, texte), `shuffle.js` (mélange reproductible), `course-schema.js` (validation du JSON), `movement.js`.
-- `src/scene/` : tout ce qui touche three.js. `renderer.js`, `webgl-check.js`, `room.js` (salle placeholder), `controls.js` (pointer lock, clavier, touche E).
-- `src/ui/` : interface en DOM natif, pilotée par l'état (chargement, HUD, stats, menu pause avec difficulté, fenêtre d'énigme, écran d'erreur).
-- `src/content/` : textes français (`fr.js`) et chargeur de cours (`course-loader.js`).
-- `public/data/courses/` : cours en JSON, récupérés par `fetch` (`egypte-antique.json`). Format validé par `course-schema.js`.
-- `tests/` : tests Vitest de la logique (`npm test`). L'interface est vérifiée par un parcours Chrome headless hors dépôt.
+  - `phases.js`, `state.js`, `run-actions.js` : module d'état unique (phases `loading`, `paused`, `playing`, `puzzle`, `inventory`, `victory`, `error`, plus `course`, `universe`, `progress`, énigme active).
+  - `progress.js` : progression pure (réponses, indices, vues publiques sans la solution, résumé, statuts, description d'un objet visé). `rules.js` : PV, XP, niveaux, difficultés, indices, compétences, prérequis.
+  - `puzzle-types.js`, `shuffle.js`, `course-schema.js`, `universe-schema.js` (validation + recoupement avec le cours).
+  - `movement.js` (collisions circulaires, glissement), `colliders.js`, `interaction.js` (visée plane), `minimap.js`, `door-animation.js`.
+- `src/scene/` : tout ce qui touche three.js. `build-world.js` assemble le monde ; `renderer.js`, `controls.js` (pointer lock, ZQSD/WASD, E, I), `world-frame.js` (travail par image, sans allocation), `webgl-check.js`.
+  - `temple/` : décor procédural (`hall.js`, `shell.js`, `decor.js`, `materials.js`) et `props/` (5 objets d'énigme procéduraux, `model-loader.js` pour les glTF avec repli, `create-props.js`, `glow.js`).
+  - `procedural/` : palette de l'univers (seul endroit où vivent ses couleurs), textures canvas, glyphes, `disposer.js`.
+- `src/ui/` : interface en DOM natif, pilotée par l'état (chargement, HUD, invite de visée, stats, minimap, menu pause avec difficulté, fenêtre d'énigme, sac, victoire, erreur). Elle garde l'identité plateforme.
+- `src/content/` : textes français (`fr.js`) et chargeurs (`data-loader.js` générique, `course-loader.js`, `universe-loader.js`).
+- `public/data/` : cours (`courses/`) et mise en scène de l'univers (`universes/`), en JSON récupérés par `fetch`. `public/models/` : modèles glTF optionnels (cahier des charges dans son `README.md`).
+- `tests/` : tests Vitest (`npm test`). L'interface et la scène sont vérifiées par des parcours Chrome headless hors dépôt.
 - `src/styles/` : design system de la plateforme (tokens, base, composants, scopes) ; charte dans `.agent/memory.md`.
 
-Cycle de jeu : `loading` (chargement du cours) puis `paused` (menu « Commencer », choix de la difficulté) ; le contrôle souris (pointer lock) bascule en `playing` ; Échap ou perte du focus renvoie en `paused`. La touche E ouvre la prochaine énigme (`puzzle`, souris libérée) ; « Reprendre l'exploration » redemande le pointer lock. Toute erreur bloquante passe par `gameState.fail(clé)` ; le message français correspondant est dans `src/content/fr.js`.
+Cycle de jeu : `loading` (cours, univers, monde 3D) puis `paused` (menu « Commencer », difficulté) ; le pointer lock bascule en `playing`. Viser un objet affiche une invite ; E ouvre son énigme (`puzzle`), I le sac (`inventory`) : la souris est libérée et « Reprendre l'exploration » redemande le pointer lock. Une fois le cours terminé, la porte s'ouvre puis l'écran `victory` propose « Rejouer ». Toute erreur bloquante passe par `gameState.fail(clé)` ; le message français est dans `src/content/fr.js`.
 
-Reste à construire : objets 3D manipulables, univers de jeu, sauvegarde (voir `.agent/todo.md`).
+Reste à construire : sauvegarde, audio, autres univers (voir `.agent/todo.md`).
 
 ## Contrôles
-- Déplacement : Z Q S D (touches W A S D sur clavier QWERTY) ou flèches.
+- Déplacement : Z Q S D (touches W A S D sur clavier QWERTY) ou flèches ; les obstacles sont contournés.
 - Regard : souris (le clic sur « Commencer » / « Reprendre » capture le pointeur).
-- Énigme : E ouvre la prochaine énigme disponible (déclencheur de test, à remplacer par l'interaction avec des objets 3D).
+- Examiner : E sur l'objet visé (invite sous le viseur). Sac : I (ou Échap pour le refermer).
 - Pause : Échap (ou sortie du pointer lock).
 
 ## Commandes clés

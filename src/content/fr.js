@@ -9,3 +9,28 @@ export const ERRORS = {
     "scene-init-failed": "La salle n'a pas pu être préparée. Recharge la page pour réessayer.",
   },
 };
+
+export const LOADING = {
+  text: "Préparation de la salle…",
+};
+
+export const MENU = {
+  startTitle: "Prêt à explorer ?",
+  pauseTitle: "Jeu en pause",
+  start: "Commencer",
+  resume: "Reprendre",
+  controlsTitle: "Contrôles",
+  qwertyNote: "Sur un clavier QWERTY, utilise W A S D.",
+  lockDenied: "Le navigateur a refusé le contrôle de la souris. Clique à nouveau sur le bouton.",
+};
+
+export const CONTROLS = [
+  { keys: ["Z", "Q", "S", "D"], alternative: "ou les flèches", action: "Se déplacer" },
+  { keys: ["Souris"], alternative: "", action: "Regarder autour de soi" },
+  { keys: ["Échap"], alternative: "", action: "Mettre en pause" },
+];
+
+export const HUD = {
+  hint: "Échap pour mettre en pause",
+  crosshair: "Viseur",
+};

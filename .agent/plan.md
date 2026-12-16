@@ -19,7 +19,7 @@ Chaque étape se termine par `npm run build` vert puis un commit (voir `rules.md
   - Pièce fermée (sol, murs, plafond), éclairage sobre, géométries et matériaux réutilisés et libérés, limites de déplacement.
 - [x] 5. Contrôles (`src/scene/controls.js`)
   - Vue à la souris (pointer lock) et déplacement par `event.code` (KeyW/A/S/D, qui donne ZQSD sur clavier AZERTY, plus les flèches). Aucune allocation dans la boucle de rendu. Pause automatique à la sortie du pointer lock.
-- [~] 6. Interface (`src/ui/`)
+- [x] 6. Interface (`src/ui/`)
   - Écran de chargement, HUD minimal (aide aux contrôles), menu pause avec « Reprendre », tous construits sans `innerHTML` sur contenu non maîtrisé. Style via les composants du design system. Textes dans `src/content/fr.js`.
-- [ ] 7. Vérification et documentation
+- [~] 7. Vérification et documentation
   - Build, test manuel (dev), WebGL indisponible, resize, pause/reprise, absence d'allocation dans la boucle, hex hors tokens. Renseigner l'architecture et les contrôles dans `AGENT.md`.

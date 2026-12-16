@@ -8,4 +8,5 @@
 @import "./components/field.css";
 @import "./components/alert.css";
 @import "./components/overlay.css";
+@import "./components/hud.css";
 @import "./scopes.css";

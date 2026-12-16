@@ -4,7 +4,7 @@ import { createControls } from "./scene/controls.js";
 import { createRenderer } from "./scene/renderer.js";
 import { createRoom } from "./scene/room.js";
 import { isWebGLAvailable } from "./scene/webgl-check.js";
-import { createErrorScreen } from "./ui/error-screen.js";
+import { createGameUi } from "./ui/game-ui.js";
 import { el } from "./ui/dom.js";
 
 const FIELD_OF_VIEW = 70;
@@ -18,7 +18,8 @@ function syncPhaseWithLock(locked) {
 }
 
 export function startGame(root) {
-  const errorScreen = createErrorScreen(root, gameState);
+  let controls = null;
+  const ui = createGameUi(root, gameState, { onResume: () => controls.requestLock() });
   const disposables = [];
 
   // Reverse order of creation, without mutating the list.
@@ -29,7 +30,7 @@ export function startGame(root) {
 
   function dispose() {
     disposeScene();
-    errorScreen.dispose();
+    ui.dispose();
   }
 
   if (!isWebGLAvailable()) {
@@ -46,7 +47,6 @@ export function startGame(root) {
     disposables.push(room);
     const camera = new PerspectiveCamera(FIELD_OF_VIEW, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, EYE_HEIGHT, 0);
-    let controls = null;
     const renderer = createRenderer({
       container,
       scene,
@@ -59,12 +59,12 @@ export function startGame(root) {
       element: renderer.domElement,
       bounds: room.bounds,
       onLockChange: syncPhaseWithLock,
-      onLockError: () => gameState.setPhase(PHASES.PAUSED),
+      onLockError: ui.showLockError,
     });
     disposables.push({ dispose: () => container.remove() }, renderer, controls);
     gameState.setPhase(PHASES.PAUSED);
   } catch (error) {
-    // Keep the error screen alive so the player sees why the game did not start.
+    // Keep the UI alive so the player sees why the game did not start.
     gameState.fail("scene-init-failed");
     disposeScene();
     throw error;

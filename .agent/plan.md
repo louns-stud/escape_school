@@ -11,6 +11,6 @@ Chaque étape se termine par `npm run build` et `npm test` verts puis un commit.
 - [x] 3. Boîte à outils procédurale (textures canvas, palette, libération des ressources).
 - [x] 4. Décor du temple (remplace `room.js`).
 - [x] 5. Objets d'énigme : builders procéduraux, chargeur glTF avec repli, cahier des charges des modèles.
-- [~] 6. Interaction : visée, invite HUD, E sur l'objet ciblé, états visuels.
-- [ ] 7. Sac d'objets (I), minimap, porte et écran de victoire, rejouer.
+- [x] 6. Interaction : visée, invite HUD, E sur l'objet ciblé, états visuels.
+- [~] 7. Sac d'objets (I), minimap, porte et écran de victoire, rejouer.
 - [ ] 8. Vérification de bout en bout, performance, libération mémoire, documentation.

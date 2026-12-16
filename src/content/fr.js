@@ -36,7 +36,7 @@ export const CONTROLS = [
 ];
 
 export const HUD = {
-  hint: "Échap : pause · E : chercher une énigme",
+  hint: "Échap : pause · E : examiner",
   crosshair: "Viseur",
 };
 
@@ -59,6 +59,17 @@ export const STATS = {
 export const NOTICES = {
   "nothing-available": "Aucune énigme disponible pour le moment.",
   "course-completed": "Toutes les énigmes sont résolues. Bravo !",
+};
+
+export const PROMPTS = {
+  available: (location) => `E · Examiner : ${location}`,
+  locked: (location) => `Verrouillé : ${location}`,
+  solved: (location) => `Résolu : ${location}`,
+};
+
+export const INTERACTION = {
+  locked: (titles) => `Pas encore : résous d'abord ${titles.map((title) => `« ${title} »`).join(", ")}.`,
+  solved: (title) => `Déjà résolu : « ${title} ».`,
 };
 
 export const PUZZLE = {

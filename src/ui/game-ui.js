@@ -24,7 +24,9 @@ export function createGameUi(root, state, { onResume, onClosePuzzle }) {
       pauseMenu.showLockError();
       puzzleWindow.showLockError();
     },
-    showNotice: hud.showNotice,
+    showNotice: (key) => hud.showNotice(key),
+    showMessage: (text) => hud.showMessage(text),
+    showPrompt: (text) => hud.showPrompt(text),
     showWarning: (key) => pauseMenu.showWarning(key === "model-fallback" ? MENU.modelFallback : ""),
     dispose() {
       for (const part of parts) part.dispose();

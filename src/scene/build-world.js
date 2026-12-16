@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Scene } from "three";
 import { buildColliders, hallBounds } from "../game/colliders.js";
+import { findTarget } from "../game/interaction.js";
 import { el } from "../ui/dom.js";
 import { createControls } from "./controls.js";
 import { createRenderer } from "./renderer.js";
@@ -45,6 +46,14 @@ export async function buildWorld({ root, universe, callbacks, signal }) {
 
     let controls = null;
     let elapsed = 0;
+    let target = null;
+    // Aim at objects every frame; the callback only fires when the targeted object changes.
+    const aim = () => {
+      const next = findTarget(controls.getPose(), universe.props);
+      if (next === target) return;
+      target = next;
+      callbacks.onTargetChange(target);
+    };
     const renderer = createRenderer({
       container,
       scene,
@@ -52,6 +61,7 @@ export async function buildWorld({ root, universe, callbacks, signal }) {
       onFrame(delta) {
         elapsed += delta;
         controls?.update(delta);
+        if (controls) aim();
         hall.update(elapsed);
         props.update(elapsed);
       },
@@ -65,7 +75,7 @@ export async function buildWorld({ root, universe, callbacks, signal }) {
       colliders: buildColliders(universe),
       onLockChange: callbacks.onLockChange,
       onLockError: callbacks.onLockError,
-      onInteract: callbacks.onInteract,
+      onInteract: () => callbacks.onInteract(target),
     });
     parts.push(controls);
     controls.setPose(universe.start.x, universe.start.z, universe.start.yaw);

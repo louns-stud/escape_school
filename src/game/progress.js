@@ -34,6 +34,19 @@ export function getStatuses(course, progress) {
   return Object.fromEntries(course.puzzles.map((puzzle) => [puzzle.id, getStatus(course, state, puzzle.id)]));
 }
 
+// What the player needs to know about an object they look at: its label, status and what blocks it.
+export function describeTarget(course, progress, puzzleId) {
+  const puzzle = findPuzzle(course, puzzleId);
+  const solved = progress?.solved ?? [];
+  return Object.freeze({
+    puzzleId,
+    location: puzzle.location,
+    title: puzzle.title,
+    status: getStatus(course, progress ?? { solved }, puzzleId),
+    missing: puzzle.prerequisites.filter((id) => !solved.includes(id)).map((id) => findPuzzle(course, id).title),
+  });
+}
+
 export function selectNextPuzzle(course, progress) {
   const open = course.puzzles
     .filter((puzzle) => getStatus(course, progress, puzzle.id) === "available")

@@ -1,9 +1,9 @@
 import { PALETTE } from "../../procedural/palette.js";
 
-const AVAILABLE_BASE = 0.35;
-const AVAILABLE_PULSE = 0.25;
+const AVAILABLE_BASE = 0.2;
+const AVAILABLE_PULSE = 0.12;
 const AVAILABLE_SPEED = 2.4;
-const SOLVED_INTENSITY = 0.3;
+const SOLVED_INTENSITY = 0.15;
 
 // Drives the highlight of an object from its puzzle status. The emissive color is set once;
 // each frame only changes a number, so nothing is allocated.

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   createProgress,
+  describeTarget,
   getPuzzleView,
   getStatus,
   getStatuses,
@@ -223,5 +224,27 @@ describe("getSummary and immutability", () => {
     expect(after).not.toBe(before);
     expect(Object.isFrozen(after)).toBe(true);
     expect(() => after.solved.push("x")).toThrow();
+  });
+});
+
+describe("describeTarget", () => {
+  it("names the object and lists what blocks a locked puzzle", () => {
+    expect(describeTarget(COURSE, start(), "seal")).toEqual({
+      puzzleId: "seal",
+      location: "Porte scellée",
+      title: "Le Sceau du Pharaon",
+      status: "locked",
+      missing: ["La Stèle de Rosette", "L'Énigme du Nil", "Le Défi du Papyrus"],
+    });
+  });
+
+  it("reports an open puzzle with nothing missing, even before a run exists", () => {
+    expect(describeTarget(COURSE, null, "rosetta")).toMatchObject({ status: "available", missing: [] });
+  });
+
+  it("shrinks the missing list as puzzles are solved and reports solved ones", () => {
+    const progress = solve(start(), "rosetta");
+    expect(describeTarget(COURSE, progress, "seal").missing).toEqual(["L'Énigme du Nil", "Le Défi du Papyrus"]);
+    expect(describeTarget(COURSE, progress, "rosetta").status).toBe("solved");
   });
 });

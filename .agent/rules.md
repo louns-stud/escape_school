@@ -49,3 +49,8 @@ Loi absolue : aucun code produit ne doit enfreindre ce fichier. Modification uni
 ## Qualité
 - Le build (`npm run build`) doit passer avant de déclarer une étape terminée.
 - Outils de lint et de test : à choisir (voir `todo.md`).
+
+## Versionnement
+- Le travail produit doit être commité : un commit à la fin de chaque étape de `plan.md`, une fois `npm run build` passé. Ne jamais laisser une étape terminée non commitée.
+- Un commit = un changement cohérent, message court et explicite en français (ex. `ajout du design system plateforme`).
+- Ne committer que les fichiers du chantier (pas de `node_modules/`, `dist/`, `.env`, `.DS_Store`). Aucun `push` ni changement de branche sans demande explicite.

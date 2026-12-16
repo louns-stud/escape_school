@@ -4,7 +4,7 @@ const MAX_PIXEL_RATIO = 2;
 // A long frame (tab in background) must not teleport the player.
 const MAX_DELTA_SECONDS = 0.1;
 
-export function createRenderer({ container, scene, camera, onFrame, onContextLost }) {
+export function createRenderer({ container, scene, camera, companion, onFrame, onContextLost }) {
   const renderer = new WebGLRenderer({ antialias: true });
   container.append(renderer.domElement);
 
@@ -15,6 +15,7 @@ export function createRenderer({ container, scene, camera, onFrame, onContextLos
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    companion.resize(camera.aspect);
   }
 
   function handleContextLost(event) {
@@ -32,6 +33,12 @@ export function createRenderer({ container, scene, camera, onFrame, onContextLos
     lastTime = time;
     onFrame(delta);
     renderer.render(scene, camera);
+    // Keep the companion in the foreground even when the player is right up against a wall.
+    companion.update(camera, delta);
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(companion.scene, companion.camera);
+    renderer.autoClear = true;
   });
 
   function dispose() {

@@ -1,6 +1,12 @@
 // Colors of the archaeology universe, taken from the reference mock-up (escapeschool_test/maquette).
 // They belong to this universe only: the platform palette (navy, cyan, amber) never appears in the scene.
 export const PALETTE = Object.freeze({
+  ROBOT_LIGHT: 0xe9f9ff,
+  ROBOT_TRIM: 0x62beff,
+  ROBOT_JOINT: 0x193752,
+  ROBOT_VISOR: 0x091929,
+  ROBOT_DISPLAY: 0x70efff,
+  ROBOT_CHEEK: 0xff9f9b,
   NIGHT: 0x0c1510,
   JADE: 0x1c4630,
   MOSS: 0x2f7048,

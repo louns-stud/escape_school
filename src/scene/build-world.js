@@ -4,6 +4,7 @@ import { createDoorAnimation } from "../game/door-animation.js";
 import { el } from "../ui/dom.js";
 import { createControls } from "./controls.js";
 import { createRenderer } from "./renderer.js";
+import { createCompanion } from "./robot-companion.js";
 import { createHall } from "./temple/hall.js";
 import { createProps } from "./temple/props/create-props.js";
 import { createFrameHandler } from "./world-frame.js";
@@ -27,7 +28,7 @@ function createScene(hall, props) {
 }
 
 // The renderer loop and the player's controls, wired to the per-frame handler.
-function startLoopAndControls({ container, hall, props, universe, callbacks }) {
+function startLoopAndControls({ container, hall, props, companion, universe, callbacks }) {
   const door = createDoorAnimation(DOOR_OPENING_SECONDS);
   let controls = null;
   const frame = createFrameHandler({ getControls: () => controls, hall, props, door, universe, callbacks });
@@ -35,6 +36,7 @@ function startLoopAndControls({ container, hall, props, universe, callbacks }) {
     container,
     scene: createScene(hall, props),
     camera: createCamera(),
+    companion,
     onFrame: frame.onFrame,
     onContextLost: callbacks.onContextLost,
   });
@@ -67,7 +69,9 @@ export async function buildWorld({ root, universe, callbacks, signal }) {
     parts.push(hall);
     const props = await createProps({ universe, materials: hall.materials, signal });
     parts.push(props);
-    const { renderer, controls, door } = startLoopAndControls({ container, hall, props, universe, callbacks });
+    const companion = createCompanion(window.matchMedia("(prefers-reduced-motion: reduce)"));
+    parts.push(companion);
+    const { renderer, controls, door } = startLoopAndControls({ container, hall, props, companion, universe, callbacks });
     parts.push(renderer, controls);
     const resetPose = () => controls.setPose(universe.start.x, universe.start.z, universe.start.yaw);
     resetPose();
@@ -80,6 +84,7 @@ export async function buildWorld({ root, universe, callbacks, signal }) {
       // Back to the start of a run: player at the entrance, door closed.
       reset() {
         door.reset();
+        companion.reset();
         props.setDoorOpen(0);
         resetPose();
       },

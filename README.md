@@ -3,6 +3,8 @@ Escape School est une application éducative gamifiée qui transforme les cours 
 hello
 ## Le robot guide
 
+Pendant l’exploration, le robot blanc et bleu ciel vole à droite du joueur. Ses ailettes bougent et il accompagne les déplacements avec une légère inertie. Le réglage système de réduction des animations désactive ces mouvements.
+
 Appuie sur **B** pendant l’exploration ou la pause après le début de la partie. Dans une énigme, utilise **Parler au robot** pour conserver ta saisie. Valide une question avec Entrée et ferme le dialogue avec Échap. Après une interruption de l’exploration, clique sur **Reprendre**.
 
 Dans le dialogue, clique sur **Choisir un nom**, puis sur **Valider**. Tu peux ensuite utiliser **Renommer**. Valide un champ vide pour retirer le nom. Le choix reste actif jusqu’au rechargement de la page.

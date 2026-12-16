@@ -19,3 +19,4 @@ Chaque étape se termine par `npm run build` et `npm test` verts puis un commit.
 
 - [x] 9. Conversation locale, guidage contextuel et aide pédagogique progressive.
 - [x] 10. Choix et modification du nom du robot par le joueur.
+- [x] 11. Robot volant en 3D aux côtés du joueur, animation et intégration à la scène.

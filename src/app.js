@@ -1,7 +1,10 @@
 import { PerspectiveCamera, Scene } from "three";
-import { CourseLoadError, loadCourse } from "./content/course-loader.js";
+import { loadCourse } from "./content/course-loader.js";
+import { DataLoadError } from "./content/data-loader.js";
+import { loadUniverse } from "./content/universe-loader.js";
 import { getSummary, selectNextPuzzle } from "./game/progress.js";
 import { gameState, PHASES } from "./game/state.js";
+import { UniverseFormatError, validateUniverseForCourse } from "./game/universe-schema.js";
 import { createControls } from "./scene/controls.js";
 import { createRenderer } from "./scene/renderer.js";
 import { createRoom } from "./scene/room.js";
@@ -69,17 +72,28 @@ function buildScene(root, ui) {
   return { parts, requestLock: controls.requestLock };
 }
 
-// Loads the course while the loading screen is up; the game only opens its menu once it is valid.
-async function loadCourseIntoState(signal) {
+function checkUniverseMatchesCourse(universe, course) {
   try {
-    const course = await loadCourse(undefined, { signal });
+    validateUniverseForCourse(universe, course);
+  } catch (error) {
+    if (error instanceof UniverseFormatError) throw new DataLoadError("universe-invalid", error.message, { cause: error });
+    throw error;
+  }
+}
+
+// Loads the course and its universe while the loading screen is up; the menu opens once both are valid.
+async function loadWorldIntoState(signal) {
+  try {
+    const [course, universe] = await Promise.all([loadCourse(undefined, { signal }), loadUniverse(undefined, { signal })]);
+    checkUniverseMatchesCourse(universe, course);
     if (gameState.getState().phase !== PHASES.LOADING) return;
     gameState.setCourse(course);
+    gameState.setUniverse(universe);
     gameState.setPhase(PHASES.PAUSED);
   } catch (error) {
     // A cancelled load (dispose, hot reload) is not a failure.
     if (signal.aborted) return;
-    if (error instanceof CourseLoadError) {
+    if (error instanceof DataLoadError) {
       gameState.fail(error.errorKey);
       return;
     }
@@ -128,6 +142,6 @@ export function startGame(root) {
     throw error;
   }
 
-  loadCourseIntoState(loading.signal);
+  loadWorldIntoState(loading.signal);
   return { dispose };
 }

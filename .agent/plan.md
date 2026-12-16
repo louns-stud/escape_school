@@ -1,16 +1,16 @@
 # plan.md — Chantier en cours
 
-## Moteur d'énigmes
+## Objets 3D et salle archéologique
 
-Objectif : poser des énigmes tirées d'un cours (JSON récupéré par `fetch`), valider les réponses, gérer progression, indices, points de vie, XP et compétences, avec une démo jouable minimale (touche E). Types : choix unique, ordre, saisie texte. Règles reprises du prototype PHP abandonné (référence : `escapeschool_test/src/Jeu/Moteur.php`).
+Objectif : première salle de l'univers « Exploration archéologique » : temple réaliste (décor procédural), cinq objets d'énigme (glTF fournis par l'utilisateur, repli procédural), visée + touche E, états visuels, porte finale, sac d'objets (I), minimap, écran de victoire. L'interface reste à l'identité plateforme ; seule la scène 3D porte l'identité de l'univers.
 
 Chaque étape se termine par `npm run build` et `npm test` verts puis un commit.
 
-- [x] 1. Outillage de test : Vitest, tests de l'état et du déplacement, documentation.
-- [x] 2. Règles pures (`src/game/rules.js`) + tests.
-- [x] 3. Types d'énigmes et mélange reproductible (`puzzle-types.js`, `shuffle.js`) + tests.
-- [x] 4. Format et chargement des données (`course-schema.js`, `course-loader.js`, `public/data/courses/egypte-antique.json`) + tests.
-- [x] 5. Progression et état (`progress.js`, extension de `state.js`, phase `puzzle`) + tests.
-- [x] 6. Chargement réel du cours dans `app.js` pendant la phase `loading`.
-- [x] 7. Interface de démo : fenêtre d'énigme (3 types), HUD PV/XP/niveau, difficulté, touche E.
-- [x] 8. Vérification de bout en bout et documentation.
+- [x] 1. Données de l'univers et chargeur générique (`data-loader.js`, `universe-schema.js`, `archaeology.json`).
+- [~] 2. Logique pure : collisions, visée, minimap + tests.
+- [ ] 3. Boîte à outils procédurale (textures canvas, palette, libération des ressources).
+- [ ] 4. Décor du temple (remplace `room.js`).
+- [ ] 5. Objets d'énigme : builders procéduraux, chargeur glTF avec repli, cahier des charges des modèles.
+- [ ] 6. Interaction : visée, invite HUD, E sur l'objet ciblé, états visuels.
+- [ ] 7. Sac d'objets (I), minimap, porte et écran de victoire, rejouer.
+- [ ] 8. Vérification de bout en bout, performance, libération mémoire, documentation.

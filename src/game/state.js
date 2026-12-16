@@ -3,7 +3,7 @@ import { createRunActions } from "./run-actions.js";
 
 export { PHASES };
 
-const INITIAL = { phase: PHASES.LOADING, errorKey: null, course: null, progress: null, activePuzzleId: null };
+const INITIAL = { phase: PHASES.LOADING, errorKey: null, course: null, universe: null, progress: null, activePuzzleId: null };
 
 function snapshot(fields) {
   return Object.freeze({ ...INITIAL, ...fields });

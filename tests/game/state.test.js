@@ -70,6 +70,15 @@ describe("game state puzzles", () => {
     expect(() => state.setCourse(COURSE)).toThrow();
   });
 
+  it("stores the universe only while loading", () => {
+    const state = createGameState();
+    const universe = JSON.parse(readFileSync("public/data/universes/archaeology.json", "utf8"));
+    state.setUniverse(universe);
+    expect(state.getState().universe).toBe(universe);
+    state.setPhase(PHASES.PAUSED);
+    expect(() => state.setUniverse(universe)).toThrow();
+  });
+
   it("starts a run from the pause menu once the course is loaded", () => {
     const state = createGameState();
     expect(() => state.startRun({ difficulty: "easy" })).toThrow();

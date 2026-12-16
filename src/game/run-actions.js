@@ -10,6 +10,11 @@ export function createRunActions({ getState, commit, setPhase }) {
     return commit({ course });
   }
 
+  function setUniverse(universe) {
+    if (getState().phase !== PHASES.LOADING) throw new Error("The universe can only be set while loading");
+    return commit({ universe });
+  }
+
   function startRun({ difficulty, seed = createSeed() }) {
     const { course, phase } = getState();
     if (!course || phase !== PHASES.PAUSED) throw new Error("A run starts from the pause menu once the course is loaded");
@@ -33,6 +38,7 @@ export function createRunActions({ getState, commit, setPhase }) {
 
   return {
     setCourse,
+    setUniverse,
     startRun,
     openPuzzle,
     closePuzzle: () => setPhase(PHASES.PLAYING),

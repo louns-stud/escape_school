@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CourseLoadError, loadCourse } from "../../src/content/course-loader.js";
+import { loadCourse } from "../../src/content/course-loader.js";
+import { DataLoadError } from "../../src/content/data-loader.js";
 
 const REAL_TEXT = readFileSync("public/data/courses/egypte-antique.json", "utf8");
 
@@ -30,7 +31,7 @@ describe("loadCourse", () => {
         },
       }),
     );
-    expect(error).toBeInstanceOf(CourseLoadError);
+    expect(error).toBeInstanceOf(DataLoadError);
     expect(error.errorKey).toBe("content-load-failed");
   });
 
@@ -58,7 +59,7 @@ describe("loadCourse", () => {
       return new Response(REAL_TEXT);
     };
     const error = await errorOf(loadCourse("/x.json", { signal: controller.signal, fetchFn }));
-    expect(error).not.toBeInstanceOf(CourseLoadError);
+    expect(error).not.toBeInstanceOf(DataLoadError);
     expect(error.name).toBe("AbortError");
   });
 });

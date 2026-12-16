@@ -8,6 +8,8 @@ export const ERRORS = {
     "webgl-context-lost": "L'affichage 3D a été interrompu par ton navigateur. Recharge la page pour reprendre.",
     "scene-init-failed": "La salle n'a pas pu être préparée. Recharge la page pour réessayer.",
     "content-load-failed": "Le contenu du cours n'a pas pu être chargé. Vérifie ta connexion, puis recharge la page.",
+    "universe-load-failed": "Le décor du jeu n'a pas pu être chargé. Vérifie ta connexion, puis recharge la page.",
+    "universe-invalid": "Le décor du jeu est illisible ou ne correspond pas au cours. Recharge la page ; si le problème persiste, préviens l'administrateur.",
     "content-invalid": "Le fichier du cours est illisible ou incomplet. Recharge la page ; si le problème persiste, préviens l'administrateur.",
   },
 };

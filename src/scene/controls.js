@@ -1,6 +1,7 @@
 import { stepPosition } from "../game/movement.js";
 
 const INTERACT_KEY = "KeyE";
+const INVENTORY_KEY = "KeyI";
 const LOOK_SENSITIVITY = 0.0022;
 const MAX_PITCH = Math.PI / 2 - 0.05;
 
@@ -16,7 +17,7 @@ const KEY_ACTIONS = Object.freeze({
   ArrowRight: "right",
 });
 
-function createInputTracker(isLocked, onInteract) {
+function createInputTracker(isLocked, { onInteract, onInventory }) {
   const input = { forward: false, backward: false, left: false, right: false };
 
   function release() {
@@ -24,7 +25,10 @@ function createInputTracker(isLocked, onInteract) {
   }
 
   function handleKey(event, pressed) {
-    if (event.code === INTERACT_KEY && pressed && !event.repeat && isLocked()) onInteract();
+    if (pressed && !event.repeat && isLocked()) {
+      if (event.code === INTERACT_KEY) onInteract();
+      else if (event.code === INVENTORY_KEY) onInventory();
+    }
     const action = KEY_ACTIONS[event.code];
     if (!action || !isLocked()) return;
     input[action] = pressed;
@@ -72,10 +76,10 @@ function createView(camera) {
   };
 }
 
-export function createControls({ camera, element, bounds, colliders, onLockChange, onLockError, onInteract }) {
+export function createControls({ camera, element, bounds, colliders, onLockChange, onLockError, onInteract, onInventory }) {
   let locked = false;
   const view = createView(camera);
-  const keys = createInputTracker(() => locked, onInteract);
+  const keys = createInputTracker(() => locked, { onInteract, onInventory });
 
   function handleLockChange() {
     locked = document.pointerLockElement === element;

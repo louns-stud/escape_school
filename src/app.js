@@ -1,6 +1,8 @@
 import { loadCourse } from "./content/course-loader.js";
 import { DataLoadError } from "./content/data-loader.js";
 import { loadUniverse } from "./content/universe-loader.js";
+import { createEnding } from "./ending.js";
+import { PANEL_PHASES } from "./game/phases.js";
 import { describeTarget, getStatuses } from "./game/progress.js";
 import { gameState, PHASES } from "./game/state.js";
 import { UniverseFormatError, validateUniverseForCourse } from "./game/universe-schema.js";
@@ -10,11 +12,11 @@ import { createGameUi } from "./ui/game-ui.js";
 import { promptFor, refusalFor } from "./ui/interaction-text.js";
 
 // Losing pointer lock (Escape, alt-tab) pauses the game; gaining it resumes play.
-// An open puzzle already runs without the lock: closing it asks for the lock again.
+// An open window (puzzle, bag) already runs without the lock: closing it asks for the lock again.
 function syncPhaseWithLock(locked) {
   const { phase } = gameState.getState();
   if (locked && phase === PHASES.PAUSED) gameState.setPhase(PHASES.PLAYING);
-  else if (locked && phase === PHASES.PUZZLE) gameState.closePuzzle();
+  else if (locked && PANEL_PHASES.includes(phase)) gameState.closePanel();
   else if (!locked && phase === PHASES.PLAYING) gameState.setPhase(PHASES.PAUSED);
 }
 
@@ -72,7 +74,7 @@ async function buildOrFail(options) {
 
 // Loads the course and its universe, then builds the 3D world, all behind the loading screen.
 // The menu only opens once everything is ready.
-async function boot({ root, ui, signal, onWorld, interaction }) {
+async function boot({ root, ui, signal, interaction, ending, onWorld }) {
   try {
     const [course, universe] = await Promise.all([loadCourse(undefined, { signal }), loadUniverse(undefined, { signal })]);
     checkUniverseMatchesCourse(universe, course);
@@ -89,6 +91,8 @@ async function boot({ root, ui, signal, onWorld, interaction }) {
         onLockError: ui.showLockError,
         onTargetChange: interaction.setTarget,
         onInteract: interaction.interact,
+        onInventory: () => gameState.getState().progress && gameState.openInventory(),
+        onDoorOpened: ending.onDoorOpened,
       },
     });
     if (signal.aborted) {
@@ -96,6 +100,7 @@ async function boot({ root, ui, signal, onWorld, interaction }) {
       return;
     }
     onWorld(world);
+    ui.addMinimap(universe, world.controls.getPose);
     syncProps(world, gameState.getState());
     if (world.props.warnings.length > 0) ui.showWarning("model-fallback");
     gameState.setPhase(PHASES.PAUSED);
@@ -120,21 +125,28 @@ export function startGame(root) {
     showPrompt: (text) => ui.showPrompt(text),
     showMessage: (text) => ui.showMessage(text),
   });
+  const ending = createEnding({
+    state: gameState,
+    ui: { showNotice: (key) => ui.showNotice(key) },
+    getWorld: () => world,
+  });
   ui = createGameUi(root, gameState, {
     onResume({ difficulty }) {
       if (!gameState.getState().progress) gameState.startRun({ difficulty });
       world.controls.requestLock();
     },
-    onClosePuzzle: () => world.controls.requestLock(),
+    onClosePanel: () => world.controls.requestLock(),
+    onReplay: () => gameState.restart(),
   });
 
-  // The pointer lock would trap the mouse; a puzzle window needs it free. Objects mirror the progression.
+  // Windows and the victory screen need the mouse free; objects and the ending follow the progression.
   const stopWatching = gameState.subscribe((state, previous) => {
-    if (state.phase === PHASES.PUZZLE) world?.controls.releaseLock();
+    if (PANEL_PHASES.includes(state.phase) || state.phase === PHASES.VICTORY) world?.controls.releaseLock();
     if (state.progress !== previous.progress || state.course !== previous.course) {
       syncProps(world, state);
       interaction.refreshPrompt();
     }
+    ending.onState(state, previous);
   });
 
   function dispose() {
@@ -149,6 +161,6 @@ export function startGame(root) {
     return { dispose };
   }
 
-  boot({ root, ui, signal: loading.signal, interaction, onWorld: (built) => (world = built) });
+  boot({ root, ui, signal: loading.signal, interaction, ending, onWorld: (built) => (world = built) });
   return { dispose };
 }

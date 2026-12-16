@@ -43,5 +43,5 @@ export function createRenderer({ container, scene, camera, onFrame, onContextLos
     renderer.domElement.remove();
   }
 
-  return { domElement: renderer.domElement, dispose };
+  return { domElement: renderer.domElement, camera, dispose };
 }

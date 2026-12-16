@@ -92,7 +92,7 @@ describe("game state puzzles", () => {
     const state = readyState();
     expect(state.openPuzzle("rosetta")).toBe(true);
     expect(state.getState()).toMatchObject({ phase: PHASES.PUZZLE, activePuzzleId: "rosetta" });
-    state.closePuzzle();
+    state.closePanel();
     expect(state.getState()).toMatchObject({ phase: PHASES.PLAYING, activePuzzleId: null });
   });
 
@@ -127,5 +127,53 @@ describe("game state puzzles", () => {
     state.fail("webgl-context-lost");
     expect(state.getState()).toMatchObject({ phase: PHASES.ERROR, errorKey: "webgl-context-lost" });
     expect(state.getState().progress).not.toBeNull();
+  });
+});
+
+describe("game state bag and victory", () => {
+  const COURSE = JSON.parse(readFileSync("public/data/courses/egypte-antique.json", "utf8"));
+
+  function playingState() {
+    const state = createGameState();
+    state.setCourse(COURSE);
+    state.setPhase(PHASES.PAUSED);
+    state.startRun({ difficulty: "easy", seed: "s" });
+    state.setPhase(PHASES.PLAYING);
+    return state;
+  }
+
+  it("opens and closes the bag", () => {
+    const state = playingState();
+    state.openInventory();
+    expect(state.getState().phase).toBe(PHASES.INVENTORY);
+    state.closePanel();
+    expect(state.getState().phase).toBe(PHASES.PLAYING);
+  });
+
+  it("only opens the bag while playing", () => {
+    const state = playingState();
+    state.setPhase(PHASES.PAUSED);
+    expect(() => state.openInventory()).toThrow();
+  });
+
+  it("goes to victory and restarts from there with a fresh start menu", () => {
+    const state = playingState();
+    state.startVictory();
+    expect(state.getState().phase).toBe(PHASES.VICTORY);
+    state.restart();
+    expect(state.getState()).toMatchObject({ phase: PHASES.PAUSED, progress: null, activePuzzleId: null });
+    expect(state.getState().course).toBe(COURSE);
+    state.startRun({ difficulty: "hard", seed: "s2" });
+    expect(state.getState().progress).toMatchObject({ difficulty: "hard", xp: 0, solved: [] });
+  });
+
+  it("refuses to restart outside the victory screen", () => {
+    expect(() => playingState().restart()).toThrow(/victory/);
+  });
+
+  it("cannot leave the victory screen except by restarting", () => {
+    const state = playingState();
+    state.startVictory();
+    expect(() => state.setPhase(PHASES.PLAYING)).toThrow(/Invalid phase transition/);
   });
 });

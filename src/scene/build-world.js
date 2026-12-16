@@ -1,14 +1,16 @@
 import { PerspectiveCamera, Scene } from "three";
 import { buildColliders, hallBounds } from "../game/colliders.js";
-import { findTarget } from "../game/interaction.js";
+import { createDoorAnimation } from "../game/door-animation.js";
 import { el } from "../ui/dom.js";
 import { createControls } from "./controls.js";
 import { createRenderer } from "./renderer.js";
 import { createHall } from "./temple/hall.js";
 import { createProps } from "./temple/props/create-props.js";
+import { createFrameHandler } from "./world-frame.js";
 
 const FIELD_OF_VIEW = 70;
 const EYE_HEIGHT = 1.7;
+const DOOR_OPENING_SECONDS = 2.5;
 
 function createCamera() {
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -16,12 +18,37 @@ function createCamera() {
   return camera;
 }
 
-function createScene(hall) {
+function createScene(hall, props) {
   const scene = new Scene();
-  scene.add(hall.object);
+  scene.add(hall.object, props.object);
   scene.background = hall.background;
   scene.fog = hall.fog;
   return scene;
+}
+
+// The renderer loop and the player's controls, wired to the per-frame handler.
+function startLoopAndControls({ container, hall, props, universe, callbacks }) {
+  const door = createDoorAnimation(DOOR_OPENING_SECONDS);
+  let controls = null;
+  const frame = createFrameHandler({ getControls: () => controls, hall, props, door, universe, callbacks });
+  const renderer = createRenderer({
+    container,
+    scene: createScene(hall, props),
+    camera: createCamera(),
+    onFrame: frame.onFrame,
+    onContextLost: callbacks.onContextLost,
+  });
+  controls = createControls({
+    camera: renderer.camera,
+    element: renderer.domElement,
+    bounds: hallBounds(universe.hall),
+    colliders: buildColliders(universe),
+    onLockChange: callbacks.onLockChange,
+    onLockError: callbacks.onLockError,
+    onInteract: () => callbacks.onInteract(frame.getTarget()),
+    onInventory: callbacks.onInventory,
+  });
+  return { renderer, controls, door };
 }
 
 // Builds the whole 3D side for a universe. Everything created is released by the returned dispose(),
@@ -40,47 +67,23 @@ export async function buildWorld({ root, universe, callbacks, signal }) {
     parts.push(hall);
     const props = await createProps({ universe, materials: hall.materials, signal });
     parts.push(props);
-    const scene = createScene(hall);
-    scene.add(props.object);
-    const camera = createCamera();
+    const { renderer, controls, door } = startLoopAndControls({ container, hall, props, universe, callbacks });
+    parts.push(renderer, controls);
+    const resetPose = () => controls.setPose(universe.start.x, universe.start.z, universe.start.yaw);
+    resetPose();
 
-    let controls = null;
-    let elapsed = 0;
-    let target = null;
-    // Aim at objects every frame; the callback only fires when the targeted object changes.
-    const aim = () => {
-      const next = findTarget(controls.getPose(), universe.props);
-      if (next === target) return;
-      target = next;
-      callbacks.onTargetChange(target);
-    };
-    const renderer = createRenderer({
-      container,
-      scene,
-      camera,
-      onFrame(delta) {
-        elapsed += delta;
-        controls?.update(delta);
-        if (controls) aim();
-        hall.update(elapsed);
-        props.update(elapsed);
+    return {
+      controls,
+      props,
+      dispose,
+      openDoor: door.start,
+      // Back to the start of a run: player at the entrance, door closed.
+      reset() {
+        door.reset();
+        props.setDoorOpen(0);
+        resetPose();
       },
-      onContextLost: callbacks.onContextLost,
-    });
-    parts.push(renderer);
-    controls = createControls({
-      camera,
-      element: renderer.domElement,
-      bounds: hallBounds(universe.hall),
-      colliders: buildColliders(universe),
-      onLockChange: callbacks.onLockChange,
-      onLockError: callbacks.onLockError,
-      onInteract: () => callbacks.onInteract(target),
-    });
-    parts.push(controls);
-    controls.setPose(universe.start.x, universe.start.z, universe.start.yaw);
-
-    return { controls, props, renderer, scene, dispose };
+    };
   } catch (error) {
     dispose();
     throw error;

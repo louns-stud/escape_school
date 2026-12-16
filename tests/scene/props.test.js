@@ -100,10 +100,10 @@ describe("createGlow", () => {
     expect(materials[0].emissiveIntensity).toBe(0);
     glow.setStatus("solved");
     glow.update(0);
-    expect(materials[0].emissiveIntensity).toBeCloseTo(0.15);
+    expect(materials[0].emissiveIntensity).toBeCloseTo(0.1);
     glow.setStatus("available");
     glow.update(Math.PI / 2 / 2.4);
-    expect(materials[1].emissiveIntensity).toBeCloseTo(0.32);
+    expect(materials[1].emissiveIntensity).toBeCloseTo(0.26);
   });
 
   it("goes dark again when locked", () => {

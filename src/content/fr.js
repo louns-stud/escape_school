@@ -32,11 +32,13 @@ export const MENU = {
 export const CONTROLS = [
   { keys: ["Z", "Q", "S", "D"], alternative: "ou les flèches", action: "Se déplacer" },
   { keys: ["Souris"], alternative: "", action: "Regarder autour de soi" },
+  { keys: ["E"], alternative: "", action: "Examiner l'objet visé" },
+  { keys: ["I"], alternative: "", action: "Ouvrir le sac" },
   { keys: ["Échap"], alternative: "", action: "Mettre en pause" },
 ];
 
 export const HUD = {
-  hint: "Échap : pause · E : examiner",
+  hint: "Échap : pause · E : examiner · I : sac",
   crosshair: "Viseur",
 };
 
@@ -59,6 +61,7 @@ export const STATS = {
 export const NOTICES = {
   "nothing-available": "Aucune énigme disponible pour le moment.",
   "course-completed": "Toutes les énigmes sont résolues. Bravo !",
+  "door-opening": "La porte du pharaon s'ouvre…",
 };
 
 export const PROMPTS = {
@@ -101,3 +104,23 @@ export const FEEDBACK = {
   knockedOut: (hp) => `Tes forces t'abandonnent : retour au campement avec ${hp} PV.`,
   rejected: "Cette énigme n'est pas disponible.",
 };
+
+export const CONTROLS_EXTRA = { inventory: "Ouvrir le sac" };
+
+export const INVENTORY = {
+  title: "Sac d'objets",
+  empty: "Ton sac est vide. Résous des énigmes pour y ranger des objets.",
+  count: (found, total) => `${found} objet${found > 1 ? "s" : ""} sur ${total}`,
+  close: "Reprendre l'exploration",
+};
+
+export const VICTORY = {
+  title: "Victoire !",
+  text: "La porte du pharaon est ouverte : tu as résolu toutes les énigmes du temple.",
+  level: (number, name, xp) => `Niveau ${number} · ${name} · ${xp} XP`,
+  skillsTitle: "Compétences",
+  itemsTitle: "Objets rapportés",
+  replay: "Rejouer",
+};
+
+export const MINIMAP = { label: "Carte du temple" };

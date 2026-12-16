@@ -26,7 +26,7 @@ export function buildFeedback(result) {
   return alertBox("error", "⚠", [FEEDBACK.rejected]);
 }
 
-function skillBars(skills) {
+export function skillBars(skills) {
   const bars = skills.map((skill) => {
     const bar = createProgressBar(skill.label);
     bar.set(skill.value, `${skill.value} / ${skill.max}`);

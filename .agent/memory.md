@@ -38,3 +38,5 @@ Cartes légèrement arrondies, boutons hiérarchisés (primaire ambre, secondair
 
 ### Plateforme et univers de jeu
 Les tokens plateforme vivent sur `:root`. Un univers se place dans un conteneur `[data-universe="<nom>"]` qui définit ses propres variables. L'univers « Exploration archéologique » garde une ambiance réaliste : temples anciens, pierre, sable, bronze, végétation. L'interface de jeu peut reprendre des éléments de navigation de la plateforme, mais décors, environnements et objets suivent l'identité de l'univers.
+- [2026-12-16] L'app PHP `escapeschool_test` (thème clair, jeu three.js du temple) est un prototype abandonné. Le jeu se construit dans ce dépôt Vite ; l'app PHP ne sert que de référence visuelle (ex. `maquette/index.html` pour l'ambiance archéologique). Pourquoi : repartir sur l'architecture et les règles du projet plutôt que d'adapter du code qui ne les suit pas.
+- [2026-12-16] Règle de versionnement ajoutée à `rules.md` sur demande explicite : commit à la fin de chaque étape de `plan.md`, après un build vert.

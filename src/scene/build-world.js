@@ -1,0 +1,64 @@
+import { PerspectiveCamera, Scene } from "three";
+import { buildColliders, hallBounds } from "../game/colliders.js";
+import { el } from "../ui/dom.js";
+import { createControls } from "./controls.js";
+import { createRenderer } from "./renderer.js";
+import { createHall } from "./temple/hall.js";
+
+const FIELD_OF_VIEW = 70;
+const EYE_HEIGHT = 1.7;
+
+// Builds the whole 3D side for a universe. Everything created is released by the returned dispose(),
+// and also if the build itself fails halfway.
+export function buildWorld({ root, universe, callbacks }) {
+  const container = el("div", { className: "game-canvas" });
+  root.prepend(container);
+  const parts = [{ dispose: () => container.remove() }];
+  const dispose = () => {
+    for (const part of parts.toReversed()) part.dispose();
+    parts.length = 0;
+  };
+
+  try {
+    const scene = new Scene();
+    const hall = createHall(universe);
+    scene.add(hall.object);
+    scene.background = hall.background;
+    scene.fog = hall.fog;
+    parts.push(hall);
+
+    const camera = new PerspectiveCamera(FIELD_OF_VIEW, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.y = EYE_HEIGHT;
+
+    let controls = null;
+    let elapsed = 0;
+    const renderer = createRenderer({
+      container,
+      scene,
+      camera,
+      onFrame(delta) {
+        elapsed += delta;
+        controls?.update(delta);
+        hall.update(elapsed);
+      },
+      onContextLost: callbacks.onContextLost,
+    });
+    parts.push(renderer);
+    controls = createControls({
+      camera,
+      element: renderer.domElement,
+      bounds: hallBounds(universe.hall),
+      colliders: buildColliders(universe),
+      onLockChange: callbacks.onLockChange,
+      onLockError: callbacks.onLockError,
+      onInteract: callbacks.onInteract,
+    });
+    parts.push(controls);
+    controls.setPose(universe.start.x, universe.start.z, universe.start.yaw);
+
+    return { controls, renderer, scene, dispose };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}

@@ -40,7 +40,7 @@ function createInputTracker(isLocked, onInteract) {
   };
 }
 
-export function createControls({ camera, element, bounds, onLockChange, onLockError, onInteract }) {
+export function createControls({ camera, element, bounds, colliders, onLockChange, onLockError, onInteract }) {
   camera.rotation.order = "YXZ";
   let yaw = 0;
   let pitch = 0;
@@ -76,12 +76,30 @@ export function createControls({ camera, element, bounds, onLockChange, onLockEr
     request?.catch(onLockError);
   }
 
+  // Reused object: the pose is read every frame and must not allocate.
+  const pose = { x: 0, z: 0, yaw: 0 };
+
+  function getPose() {
+    pose.x = camera.position.x;
+    pose.z = camera.position.z;
+    pose.yaw = yaw;
+    return pose;
+  }
+
+  function setPose(x, z, newYaw) {
+    camera.position.x = x;
+    camera.position.z = z;
+    yaw = newYaw;
+    pitch = 0;
+    camera.rotation.set(0, yaw, 0);
+  }
+
   function releaseLock() {
     if (document.pointerLockElement === element) document.exitPointerLock();
   }
 
   function update(deltaSeconds) {
-    if (locked) stepPosition(camera.position, yaw, keys.input, deltaSeconds, bounds);
+    if (locked) stepPosition(camera.position, yaw, keys.input, deltaSeconds, bounds, colliders);
   }
 
   function dispose() {
@@ -89,5 +107,5 @@ export function createControls({ camera, element, bounds, onLockChange, onLockEr
     releaseLock();
   }
 
-  return { requestLock, releaseLock, update, dispose };
+  return { requestLock, releaseLock, getPose, setPose, update, dispose };
 }

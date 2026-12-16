@@ -1,0 +1,71 @@
+.puzzle {
+  width: min(680px, 100%);
+  max-width: none;
+  justify-items: stretch;
+}
+
+.puzzle__chips,
+.puzzle__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+.puzzle__meta { color: var(--text-muted); font-size: var(--text-sm); }
+.puzzle__prompt { font-size: var(--text-lg); line-height: 1.5; }
+.puzzle__form { display: grid; gap: var(--space-4); }
+.puzzle__body { display: grid; gap: var(--space-3); }
+
+.puzzle__hint {
+  padding: var(--space-3) var(--space-4);
+  background: var(--interactive-soft);
+  border-left: 4px solid var(--interactive);
+  border-radius: var(--radius-btn);
+}
+
+.puzzle__result { display: grid; gap: var(--space-3); }
+.puzzle__reward { display: grid; gap: var(--space-1); justify-items: start; }
+.alert__line { margin: 0; }
+
+.choice-group { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+
+.choice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--navy-900);
+  border: 1px solid var(--slate-600);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.choice:hover { border-color: var(--interactive); }
+.choice:has(input:checked) { border-color: var(--interactive); box-shadow: var(--glow-cyan); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.choice input { accent-color: var(--interactive); }
+.choice small { display: block; color: var(--text-muted); }
+
+.order-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+
+.order-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  background: var(--navy-900);
+  border: 1px solid var(--slate-600);
+  border-radius: var(--radius-btn);
+}
+
+.order-item__number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--slate-600);
+  border-radius: var(--radius-pill);
+  font: 700 var(--text-sm) / 1 var(--font-title);
+}
+
+.btn--icon { min-width: 44px; padding: var(--space-2); font-size: var(--text-lg); }
+
+.puzzle .stack { display: grid; gap: var(--space-4); }

@@ -33,6 +33,57 @@ export const CONTROLS = [
 ];
 
 export const HUD = {
-  hint: "Échap pour mettre en pause",
+  hint: "Échap : pause · E : chercher une énigme",
   crosshair: "Viseur",
+};
+
+export const DIFFICULTY = {
+  title: "Difficulté",
+  options: {
+    easy: { label: "Facile", rule: "−10 PV par erreur · indices à volonté" },
+    normal: { label: "Moyen", rule: "−20 PV par erreur · 1 indice par énigme" },
+    hard: { label: "Difficile", rule: "−30 PV par erreur · aucun indice" },
+  },
+};
+
+export const STATS = {
+  hp: "Points de vie",
+  level: (number, name) => `Niveau ${number} · ${name}`,
+  xp: (xp, next) => (next === null ? `${xp} XP` : `${xp} / ${next} XP`),
+  hpValue: (hp, max) => `${hp} / ${max}`,
+};
+
+export const NOTICES = {
+  "nothing-available": "Aucune énigme disponible pour le moment.",
+  "course-completed": "Toutes les énigmes sont résolues. Bravo !",
+};
+
+export const PUZZLE = {
+  typeLabels: { choice: "Choix unique", order: "Remise en ordre", text: "Réponse écrite" },
+  chooseLegend: "Choisis une réponse",
+  orderHelp: "Remets les étapes dans l'ordre avec les boutons.",
+  moveUp: (label) => `Monter « ${label} »`,
+  moveDown: (label) => `Descendre « ${label} »`,
+  textLabel: "Ta réponse",
+  textPlaceholder: "Écris ta réponse ici",
+  submit: "Valider",
+  hint: "Voir l'indice",
+  hintUnavailable: "Indice indisponible",
+  hintTitle: "Indice",
+  close: "Reprendre l'exploration",
+  hp: (hp) => `${hp} PV`,
+  xp: (xp) => `${xp} XP`,
+  explanationTitle: "À retenir",
+  rewardTitle: "Objet trouvé",
+  completedTitle: "Cours terminé !",
+  completedText: "Tu as résolu toutes les énigmes. Voici tes compétences.",
+};
+
+export const FEEDBACK = {
+  correct: (xp) => `Bonne réponse ! +${xp.total} XP${xp.bonus > 0 ? ` (dont ${xp.bonus} de bonus sans faute)` : ""}.`,
+  levelUp: "Niveau supérieur !",
+  incorrect: (lost) => `Mauvaise réponse : −${lost} PV.`,
+  placed: (placed, total) => `${placed} étape${placed > 1 ? "s" : ""} bien placée${placed > 1 ? "s" : ""} sur ${total}.`,
+  knockedOut: (hp) => `Tes forces t'abandonnent : retour au campement avec ${hp} PV.`,
+  rejected: "Cette énigme n'est pas disponible.",
 };

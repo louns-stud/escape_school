@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Scene } from "three";
 import { CourseLoadError, loadCourse } from "./content/course-loader.js";
+import { getSummary, selectNextPuzzle } from "./game/progress.js";
 import { gameState, PHASES } from "./game/state.js";
 import { createControls } from "./scene/controls.js";
 import { createRenderer } from "./scene/renderer.js";
@@ -12,10 +13,21 @@ const FIELD_OF_VIEW = 70;
 const EYE_HEIGHT = 1.7;
 
 // Losing pointer lock (Escape, alt-tab) pauses the game; gaining it resumes play.
+// An open puzzle already runs without the lock: closing it asks for the lock again.
 function syncPhaseWithLock(locked) {
   const { phase } = gameState.getState();
   if (locked && phase === PHASES.PAUSED) gameState.setPhase(PHASES.PLAYING);
+  else if (locked && phase === PHASES.PUZZLE) gameState.closePuzzle();
   else if (!locked && phase === PHASES.PLAYING) gameState.setPhase(PHASES.PAUSED);
+}
+
+// Temporary trigger (key E): opens the next available puzzle until 3D objects can start them.
+function openNextPuzzle(ui) {
+  const { course, progress } = gameState.getState();
+  if (!progress) return;
+  const next = selectNextPuzzle(course, progress);
+  if (next) gameState.openPuzzle(next);
+  else ui.showNotice(getSummary(course, progress).completed ? "course-completed" : "nothing-available");
 }
 
 // Builds the 3D side and returns the parts to release, in creation order.
@@ -46,8 +58,13 @@ function buildScene(root, ui) {
     bounds: room.bounds,
     onLockChange: syncPhaseWithLock,
     onLockError: ui.showLockError,
+    onInteract: () => openNextPuzzle(ui),
   });
-  parts.push(renderer, controls);
+  // Pointer lock would trap the mouse; a puzzle window needs it free.
+  const stopWatching = gameState.subscribe((state) => {
+    if (state.phase === PHASES.PUZZLE) controls.releaseLock();
+  });
+  parts.push(renderer, controls, { dispose: stopWatching });
 
   return { parts, requestLock: controls.requestLock };
 }
@@ -74,7 +91,13 @@ async function loadCourseIntoState(signal) {
 export function startGame(root) {
   const loading = new AbortController();
   let requestLock = null;
-  const ui = createGameUi(root, gameState, { onResume: () => requestLock() });
+  const ui = createGameUi(root, gameState, {
+    onResume({ difficulty }) {
+      if (!gameState.getState().progress) gameState.startRun({ difficulty });
+      requestLock();
+    },
+    onClosePuzzle: () => requestLock(),
+  });
   let sceneParts = [];
 
   // Reverse order of creation, without mutating the list.

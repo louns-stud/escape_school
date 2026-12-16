@@ -1,5 +1,5 @@
 import { PHASES } from "../game/state.js";
-import { CONTROLS, MENU } from "../content/fr.js";
+import { CONTROLS, DIFFICULTY, MENU } from "../content/fr.js";
 import { el } from "./dom.js";
 
 function controlRow({ keys, alternative, action }) {
@@ -9,36 +9,54 @@ function controlRow({ keys, alternative, action }) {
   return [term, el("dd", { text: action })];
 }
 
-export function createPauseMenu(root, state, { onResume }) {
-  let hasStarted = false;
+function difficultyOption([id, option]) {
+  const input = el("input", { attrs: { type: "radio", name: "difficulty", value: id } });
+  input.checked = id === "easy";
+  const text = el("span", {}, [el("strong", { text: option.label }), el("small", { text: option.rule })]);
+  return el("label", { className: "choice" }, [input, text]);
+}
+
+function createDifficultyPicker() {
+  const element = el("fieldset", { className: "choice-group" }, [
+    el("legend", { className: "overlay__subtitle", text: DIFFICULTY.title }),
+    ...Object.entries(DIFFICULTY.options).map(difficultyOption),
+  ]);
+  return { element, value: () => element.querySelector("input:checked").value };
+}
+
+function buildCard() {
   const title = el("h1", { attrs: { id: "pause-title" } });
   const action = el("button", { className: "btn btn--primary", attrs: { type: "button" } });
   const lockNotice = el("p", { className: "alert alert--error", text: MENU.lockDenied, attrs: { role: "alert", hidden: "" } });
-  const controls = el("dl", { className: "controls" }, CONTROLS.flatMap(controlRow));
-  const note = el("p", { className: "overlay__note", text: MENU.qwertyNote });
-
+  const difficulty = createDifficultyPicker();
   const card = el("div", { className: "card overlay__card" }, [
     title,
     el("h2", { className: "overlay__subtitle", text: MENU.controlsTitle }),
-    controls,
-    note,
+    el("dl", { className: "controls" }, CONTROLS.flatMap(controlRow)),
+    el("p", { className: "overlay__note", text: MENU.qwertyNote }),
+    difficulty.element,
     lockNotice,
     action,
   ]);
-  const menu = el(
-    "div",
-    { className: "overlay", attrs: { role: "dialog", "aria-modal": "true", "aria-labelledby": "pause-title", hidden: "" } },
-    [card],
-  );
+  const attrs = { role: "dialog", "aria-modal": "true", "aria-labelledby": "pause-title", hidden: "" };
+  const menu = el("div", { className: "overlay", attrs }, [card]);
+  return { menu, title, action, lockNotice, difficulty };
+}
+
+export function createPauseMenu(root, state, { onResume }) {
+  let hasStarted = false;
+  const { menu, title, action, lockNotice, difficulty } = buildCard();
   root.append(menu);
 
   action.addEventListener("click", () => {
     lockNotice.hidden = true;
-    onResume();
+    onResume({ difficulty: difficulty.value() });
   });
 
-  function render({ phase }) {
+  function render({ phase, progress }) {
     if (phase === PHASES.PLAYING) hasStarted = true;
+    // The difficulty is fixed once the run has started.
+    difficulty.element.hidden = Boolean(progress);
     const visible = phase === PHASES.PAUSED;
     menu.hidden = !visible;
     if (!visible) return;

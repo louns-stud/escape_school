@@ -1,3 +1,4 @@
+import { createProgressBar } from "../ui/progress-bar.js";
 import { el } from "./dom.js";
 
 export function button(label, variant, extra = {}) {
@@ -5,20 +6,10 @@ export function button(label, variant, extra = {}) {
 }
 
 export function progress(label, value) {
-  const bar = el("div", { className: "progress__bar" });
-  const track = el(
-    "div",
-    {
-      className: "progress__track",
-      attrs: { role: "progressbar", "aria-label": label, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(value) },
-    },
-    [bar],
-  );
-  const head = el("div", { className: "progress__head" }, [
-    el("span", { text: label }),
-    el("span", { className: "progress__value", text: `${value} %` }),
-  ]);
-  return el("div", { className: "progress", vars: { "--progress": `${value}%` } }, [head, track]);
+  const bar = createProgressBar(label);
+  bar.setLabel(label);
+  bar.set(value, `${value} %`);
+  return bar.element;
 }
 
 export function badge(label, variant) {

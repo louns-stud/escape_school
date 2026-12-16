@@ -1,5 +1,6 @@
 import { stepPosition } from "../game/movement.js";
 
+const INTERACT_KEY = "KeyE";
 const LOOK_SENSITIVITY = 0.0022;
 const MAX_PITCH = Math.PI / 2 - 0.05;
 
@@ -15,7 +16,7 @@ const KEY_ACTIONS = Object.freeze({
   ArrowRight: "right",
 });
 
-function createInputTracker(isLocked) {
+function createInputTracker(isLocked, onInteract) {
   const input = { forward: false, backward: false, left: false, right: false };
 
   function release() {
@@ -23,6 +24,7 @@ function createInputTracker(isLocked) {
   }
 
   function handleKey(event, pressed) {
+    if (event.code === INTERACT_KEY && pressed && !event.repeat && isLocked()) onInteract();
     const action = KEY_ACTIONS[event.code];
     if (!action || !isLocked()) return;
     input[action] = pressed;
@@ -38,12 +40,12 @@ function createInputTracker(isLocked) {
   };
 }
 
-export function createControls({ camera, element, bounds, onLockChange, onLockError }) {
+export function createControls({ camera, element, bounds, onLockChange, onLockError, onInteract }) {
   camera.rotation.order = "YXZ";
   let yaw = 0;
   let pitch = 0;
   let locked = false;
-  const keys = createInputTracker(() => locked);
+  const keys = createInputTracker(() => locked, onInteract);
 
   function handleMouseMove(event) {
     if (!locked) return;
@@ -74,14 +76,18 @@ export function createControls({ camera, element, bounds, onLockChange, onLockEr
     request?.catch(onLockError);
   }
 
+  function releaseLock() {
+    if (document.pointerLockElement === element) document.exitPointerLock();
+  }
+
   function update(deltaSeconds) {
     if (locked) stepPosition(camera.position, yaw, keys.input, deltaSeconds, bounds);
   }
 
   function dispose() {
     for (const [target, type, handler] of listeners) target.removeEventListener(type, handler);
-    if (document.pointerLockElement === element) document.exitPointerLock();
+    releaseLock();
   }
 
-  return { requestLock, update, dispose };
+  return { requestLock, releaseLock, update, dispose };
 }

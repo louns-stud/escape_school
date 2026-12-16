@@ -51,3 +51,28 @@
 .controls__alt { margin-left: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
 .overlay__note { color: var(--text-muted); font-size: var(--text-sm); }
 .overlay__subtitle { font-size: var(--text-lg); }
+
+.hud__notice {
+  position: absolute;
+  top: var(--space-5);
+  left: 50%;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  transform: translateX(-50%);
+}
+
+.stats {
+  position: fixed;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  width: 240px;
+  padding: var(--space-3) var(--space-4);
+  background: color-mix(in srgb, var(--navy-900) 80%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}

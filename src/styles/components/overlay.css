@@ -28,3 +28,12 @@ body.game {
 }
 
 .overlay__card > * { margin: 0; }
+
+.overlay--scroll {
+  align-items: start;
+  overflow-y: auto;
+}
+
+.overlay--scroll .overlay__card {
+  margin: var(--space-5) auto;
+}
